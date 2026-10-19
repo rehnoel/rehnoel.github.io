@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Visualizador 3D: Tipos de Estrellas | Museo Leonardo N. Hernandez</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<style>
+:root{--mx:max(2rem,env(safe-area-inset-left,2rem));--my:max(2rem,env(safe-area-inset-bottom,2rem));--mono:var(--font-mono,'Space Mono',monospace);--sans:var(--font-sans,'Inter',sans-serif);--cy:#00e5ff}
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none}
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#000;font-family:var(--sans)}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#c:active{cursor:grabbing}
+.hud{position:absolute;z-index:100}
+.back{pointer-events:auto;color:var(--cy);text-decoration:none;font-family:var(--mono);font-size:.9rem;text-transform:uppercase;letter-spacing:1px;display:inline-block;margin-bottom:.5rem;text-shadow:0 2px 4px rgba(0,0,0,.8)}
+#name{margin:0;color:#f4f4f4;font-family:var(--sans);font-size:2rem;font-weight:600;letter-spacing:-.5px;text-shadow:0 2px 10px #000}
+#sub,#info{margin:.35rem 0 0;font-family:var(--mono);font-size:.78rem;color:#cfefff;line-height:1.5;text-shadow:0 2px 6px #000;max-width:26rem}
+#sub{text-transform:uppercase;letter-spacing:1px;color:var(--cy)}
+.hudbtn{pointer-events:auto;color:var(--cy);text-decoration:none;font-family:var(--mono);font-size:.9rem;text-transform:uppercase;letter-spacing:1px;display:inline-block;padding:.5rem 1rem;border:1px solid rgba(0,229,255,.4);border-radius:4px;background:rgba(0,0,0,.4);text-shadow:0 2px 4px rgba(0,0,0,.8)}
+#dock{left:var(--mx);bottom:var(--my);display:flex;flex-direction:column;gap:.5rem;align-items:flex-start;max-width:calc(100% - 2*var(--mx))}
+#fs{right:max(2rem,env(safe-area-inset-right,2rem));bottom:var(--my)}
+#panel{display:flex;flex-direction:column;gap:.55rem;padding:.8rem 1rem;width:250px;max-width:100%;max-height:60vh;overflow-y:auto;background:rgba(0,0,0,.45);border:1px solid rgba(0,229,255,.35);border-radius:4px;font-family:var(--mono);font-size:.75rem;color:#cfefff;backdrop-filter:blur(4px)}
+#panel label{display:flex;flex-direction:column;gap:.2rem;text-transform:uppercase;letter-spacing:1px}
+#panel label.row{flex-direction:row;align-items:center;gap:.5rem}
+#panel h3{margin:.2rem 0 0;font-size:.7rem;font-weight:700;color:var(--cy);letter-spacing:1px;text-transform:uppercase}
+#panel input[type=range]{width:100%;accent-color:var(--cy)}
+#panel input[type=checkbox]{accent-color:var(--cy)}
+.chips{display:flex;flex-wrap:wrap;gap:.3rem}
+.chips.scroll{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.chips.scroll::-webkit-scrollbar{display:none}
+.chip{font-family:var(--mono);font-size:.72rem;color:#cfefff;background:rgba(0,0,0,.4);border:1px solid rgba(0,229,255,.35);border-radius:4px;padding:.3rem .55rem;cursor:pointer;white-space:nowrap}
+.chip:hover{border-color:var(--cy)}
+.chip.on{background:rgba(0,229,255,.18);border-color:var(--cy);color:#fff}
+#ring{position:absolute;left:0;top:0;display:none;border:1.5px solid rgba(255,255,255,.85);border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);z-index:50}
+#rlab{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:4px;font-family:var(--mono);font-size:.7rem;white-space:nowrap;color:#fff;text-shadow:0 1px 4px #000}
+#hint-drag{position:absolute;bottom:5.5rem;left:50%;transform:translateX(-50%);z-index:90;background:rgba(17,17,17,.75);color:#f4f4f4;padding:.7rem 1.3rem;border-radius:30px;font-family:var(--mono);font-size:.8rem;pointer-events:none;display:flex;align-items:center;gap:.7rem;backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.1);animation:fo 1s forwards 4s;white-space:nowrap}
+@keyframes fo{to{opacity:0;visibility:hidden}}
+@media(max-width:600px){:root{--mx:max(1rem,env(safe-area-inset-left,1rem));--my:max(1rem,env(safe-area-inset-bottom,1rem))}
+ #fs{right:var(--mx)}.hudbtn,.back{font-size:.72rem;padding:.45rem .7rem}.back{padding:0}#name{font-size:1.5rem}#hint-drag{font-size:.7rem;bottom:4.5rem}}
+</style>
+</head>
+<body>
+<div id="error-overlay" style="display:none;position:absolute;z-index:99999;background:#900;color:#fff;padding:2rem;top:0;left:0;width:100%;height:100%;overflow:auto;font-family:monospace"><h2>Error Crítico</h2><div id="error-log"></div></div>
+<canvas id="c"></canvas>
+<div id="ring"><span id="rlab"></span></div>
+
+<div class="hud" style="top:max(2rem,env(safe-area-inset-top,2rem));left:var(--mx);pointer-events:none">
+  <a href="museo.html" class="back">&larr; Regresar al Museo</a>
+  <h1 id="name">Enana amarilla</h1>
+  <p id="sub"></p><p id="info"></p>
+</div>
+
+<div class="hud" id="dock">
+  <div id="panel">
+    <h3>Clase estelar</h3>
+    <div class="chips" id="btns"></div>
+    <h3>Objetos compactos</h3>
+    <div class="chips" id="cmp2"></div>
+    <h3>Ejemplos reales</h3>
+    <div class="chips scroll" id="ex"></div>
+  </div>
+  <a href="#" id="btn-opts" class="hudbtn">[ ] Opciones</a>
+</div>
+
+<div class="hud" id="fs"><a href="#" id="btn-fullscreen" class="hudbtn">[ ] Pantalla Completa</a></div>
+
+<div id="hint-drag">Arrastra para orbitar · pellizca para zoom</div>
+
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+
+// [clase, T(K), nombre, radio típico de secuencia principal (R☉)]
+const P=[["O",40000,"Gigante azul",12],["B",20000,"Azul-blanca",4],["A",9000,"Blanca",1.7],["F",6800,"Blanco-amarilla",1.3],["G",5778,"Enana amarilla",1],["K",4500,"Enana naranja",.8],["M",3200,"Enana roja",.4]];
+// Ejemplos reales (valores aproximados): [nombre, T, R☉]
+const EX=[["Sirio B",25000,.0084],["Próxima",3042,.154],["Sol",5778,1],["Sirio A",9940,1.71],["Aldebarán",3900,44],["Rigel",12100,79],["Betelgeuse",3600,764]];
+const PL=[["Mercurio",.387],["Venus",.723],["la Tierra",1],["Marte",1.524],["Júpiter",5.203],["Saturno",9.537],["Urano",19.19],["Neptuno",30.07]];
+const ADJ=["azul","azul-blanca","blanca","blanco-amarilla","amarilla","naranja","roja"];
+function cls(T){return T>30000?0:T>10000?1:T>7500?2:T>6000?3:T>5200?4:T>3700?5:6}
+const lin=v=>Math.pow(Math.max(0,Math.min(255,v))/255,2.2);
+function bb(T){const t=T/100;
+ const r=t<=66?255:329.7*Math.pow(t-60,-.1332);
+ const g=t<=66?99.47*Math.log(t)-161.12:288.12*Math.pow(t-60,-.0755);
+ const b=t>=66?255:t<=19?0:138.52*Math.log(t-10)-305.04;
+ return new THREE.Color().setRGB(lin(r),lin(g),lin(b))}
+const clamp=THREE.MathUtils.clamp;
+
+function showError(m){const o=document.getElementById('error-overlay');o.style.display='block';const p=document.createElement('p');p.textContent=m;document.getElementById('error-log').appendChild(p)}
+window.onerror=(m,u,l)=>showError(m+' (Línea: '+l+')');
+const cv=document.getElementById('c');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'});
+R.toneMapping=THREE.ACESFilmicToneMapping;
+R.debug.onShaderError=(gl,pg,vs,fs)=>showError('Shader: '+(gl.getShaderInfoLog(fs)||gl.getShaderInfoLog(vs)||gl.getProgramInfoLog(pg)));
+const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(45,1,.1,100);
+const TN=Math.tan(22.5*Math.PI/180);C.position.z=5;
+const rt=new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType,samples:4});
+const comp=new EffectComposer(R,rt);
+comp.addPass(new RenderPass(S,C));
+const bloom=new UnrealBloomPass(new THREE.Vector2(1,1),.6,.7,.85);
+comp.addPass(bloom);comp.addPass(new OutputPass());
+
+const U={time:{value:0}};
+const noise=`
+float h13(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
+vec3 h33(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}
+float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
+return mix(mix(mix(h13(i),h13(i+vec3(1,0,0)),f.x),mix(h13(i+vec3(0,1,0)),h13(i+vec3(1,1,0)),f.x),f.y),
+mix(mix(h13(i+vec3(0,0,1)),h13(i+vec3(1,0,1)),f.x),mix(h13(i+vec3(0,1,1)),h13(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+vec3(1.7,9.2,3.1);a*=.5;}return s/.9375;}`;
+const starFS=`uniform vec3 col;uniform float time,uI,uConv,uGran;varying vec3 vP,vN,vV;${noise}
+ vec2 vor(vec3 x){vec3 i=floor(x),f=fract(x);float d1=8.,d2=8.;
+  for(int z=-1;z<=1;z++)for(int y=-1;y<=1;y++)for(int k=-1;k<=1;k++){
+   vec3 g=vec3(float(k),float(y),float(z));vec3 o=.5+.5*sin(time*.35+6.2831*h33(i+g));
+   float d=length(g+o-f);if(d<d1){d2=d1;d1=d;}else if(d<d2)d2=d;}
+  return vec2(d1,d2-d1);}
+ void main(){
+  vec3 p=normalize(vP);
+  vec2 c=vor(p*uGran);                       // gigantes: pocas celdas enormes; enanas: granulación fina
+  float gran=mix(.5,1.,smoothstep(0.,.22,c.y))*(1.15-.5*c.x);
+  float sup=.85+.3*fbm(p*2.5+vec3(0,0,time*.02));
+  float v=mix(.95+.1*fbm(p*3.),gran*sup,uConv);
+  float sp=fbm(p*2.2+vec3(3.,1.,7.));
+  float lat=1.-smoothstep(.45,.75,abs(p.y));
+  v*=1.-.35*smoothstep(.60,.66,sp)*lat*uConv;
+  v*=1.-.5*smoothstep(.68,.74,sp)*lat*uConv;
+  float mu=clamp(dot(normalize(vN),normalize(vV)),0.,1.);
+  vec3 tint=mix(vec3(1.),vec3(1.,.82,.65),pow(1.-mu,2.));
+  vec3 o=col*tint*v*(1.-.6*(1.-mu))*uI;
+  o+=pow(max(v-1.,0.),2.)*.4*uI;
+  gl_FragColor=vec4(o,1.);}`;
+const corFS=`uniform vec3 col;uniform float time,uI,uK,uHole;varying vec2 vP;${noise}
+ void main(){float r=length(vP);if(r<uHole||r>3.)discard;float a=atan(vP.y,vP.x);
+  float st=fbm(vec3(cos(a)*1.6,sin(a)*1.6,r*.8-time*.05));
+  float rr=max(r,.7);float I=(.55*exp(-(rr-1.)*4.)+.1/(rr*rr*rr))*(.6+.8*st)*(1.-smoothstep(2.,3.,r));
+  gl_FragColor=vec4(col*I*uI*uK*.8,1.);}`;
+const sGeo=new THREE.SphereGeometry(1,96,96),pGeo=new THREE.PlaneGeometry(6,6);
+function mk(){
+ const col={value:new THREE.Color()},uI={value:1},uConv={value:1},uGran={value:14},uK={value:1},uHole={value:.98};
+ const m=new THREE.Mesh(sGeo,new THREE.ShaderMaterial({uniforms:{col,time:U.time,uI,uConv,uGran},
+  vertexShader:`varying vec3 vP,vN,vV;void main(){vP=position;vN=normalize(normalMatrix*normal);
+   vec4 mv=modelViewMatrix*vec4(position,1.);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}`,fragmentShader:starFS}));
+ m.rotation.order='YXZ';
+ const c=new THREE.Mesh(pGeo,new THREE.ShaderMaterial({uniforms:{col,time:U.time,uI,uK,uHole},transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,
+  vertexShader:`varying vec2 vP;void main(){vP=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:corFS}));
+ S.add(m,c);
+ return {m,c,col,uI,uConv,uGran,uK,uHole,s:1,x:0,tS:1,tX:0,vis:true};
+}
+const sel=mk(),sun=mk();
+sun.col.value.copy(bb(5778));sun.uI.value=1.3;sun.uK.value=.9;sun.uGran.value=18;
+
+// Haces del púlsar
+const beams=new THREE.Group(),spin=new THREE.Group(),tilt=new THREE.Group();
+const bGeo=new THREE.ConeGeometry(.07,.9,24,1,true);bGeo.rotateX(Math.PI);bGeo.translate(0,.45,0);
+const bU={uPulse:{value:1}};
+const bMat=new THREE.ShaderMaterial({uniforms:bU,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,
+ vertexShader:`varying vec3 vN,vV;varying float vH;void main(){vH=clamp(position.y/.9,0.,1.);vN=normalize(normalMatrix*normal);
+  vec4 mv=modelViewMatrix*vec4(position,1.);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}`,
+ fragmentShader:`uniform float uPulse;varying vec3 vN,vV;varying float vH;void main(){
+  float f=pow(abs(dot(normalize(vN),normalize(vV))),1.5);float a=(1.-vH)*(1.-vH)*f*(.25+1.2*uPulse);
+  gl_FragColor=vec4(vec3(.55,.8,1.)*a,1.);}`});
+const bm1=new THREE.Mesh(bGeo,bMat),bm2=new THREE.Mesh(bGeo,bMat);bm2.rotation.z=Math.PI;
+tilt.rotation.z=.9;tilt.add(bm1,bm2);spin.add(tilt);beams.add(spin);beams.visible=false;S.add(beams);
+const bd=new THREE.Vector3(),bc=new THREE.Vector3();
+
+// Campo estelar
+const N=2500,pos=new Float32Array(N*3),clr=new Float32Array(N*3),siz=new Float32Array(N);
+for(let i=0;i<N;i++){const u=Math.random()*2-1,a=Math.random()*6.283,r=Math.sqrt(1-u*u);
+ pos.set([r*Math.cos(a)*50,u*50,r*Math.sin(a)*50],i*3);
+ const m=Math.random(),c=bb(3000+Math.random()*11000).multiplyScalar(.25+2.5*Math.pow(m,8));
+ clr.set([c.r,c.g,c.b],i*3);siz[i]=1.5+2.5*Math.pow(m,4)}
+const sg=new THREE.BufferGeometry();
+sg.setAttribute('position',new THREE.BufferAttribute(pos,3));
+sg.setAttribute('color',new THREE.BufferAttribute(clr,3));
+sg.setAttribute('size',new THREE.BufferAttribute(siz,1));
+const pr={value:1};
+const bgStars=new THREE.Points(sg,new THREE.ShaderMaterial({uniforms:{pr},transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,
+ vertexShader:`attribute float size;attribute vec3 color;uniform float pr;varying vec3 vC;
+  void main(){vC=color;gl_PointSize=size*pr;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`varying vec3 vC;void main(){float d=length(gl_PointCoord-.5)*2.;
+  float a=exp(-d*d*4.)*(1.-smoothstep(.8,1.,d));gl_FragColor=vec4(vC*a,1.);}`}));S.add(bgStars);
+
+// ---------- Estado y UI ----------
+const $=id=>document.getElementById(id);
+const btns=$('btns'),ex=$('ex');
+const fmt=n=>n.toLocaleString('es-ES');
+const f2=n=>n.toLocaleString('es-ES',{maximumSignificantDigits:2});
+let T0=5778,R0=1,ci=4,kind='star',nm=null,cmp=true,auto=true,showCor=true,showLab=true,bloomS=.3,quality=1,fitW=1.3,small=null,labTxt='';
+P.forEach((p,i)=>{const b=document.createElement('button');b.className='chip';b.textContent=p[0];b.onclick=()=>{kind='star';ci=i;T0=p[1];R0=p[3];nm=null;sync()};btns.appendChild(b)});
+EX.forEach(e=>{const b=document.createElement('button');b.className='chip';b.textContent=e[0];b.onclick=()=>{kind='star';T0=e[1];R0=e[2];ci=cls(T0);nm=e[0];sync()};ex.appendChild(b)});
+function sync(){upd()}
+
+const cmp2=$('cmp2');
+[["Estrella de neutrones",'ns'],["Púlsar",'pulsar']].forEach(([n,k])=>{const b=document.createElement('button');b.className='chip';b.textContent=n;
+ b.onclick=()=>{kind=k;T0=600000;R0=12/695700;nm=null;sync()};cmp2.appendChild(b)});   // radio ≈ 12 km
+function typeName(){if(kind==='ns')return 'Estrella de neutrones';if(kind==='pulsar')return 'Púlsar';const a=ADJ[ci];
+ return R0<.03?'Enana blanca':R0>=100?'Supergigante '+a:R0>=10?'Gigante '+a:'Enana '+a}
+function sizeText(){const au=R0/215.03;
+ if(kind==='ns')return 'Radio ≈ '+f2(R0*695700)+' km (cabría en una ciudad) · el Sol es '+f2(1/R0)+' veces más ancho';
+ if(kind==='pulsar')return 'Radio ≈ '+f2(R0*695700)+' km · su haz de radiación barre el espacio como un faro';
+ if(R0<.03)return '≈ '+f2(R0/.009168)+' × el radio de la Tierra';
+ if(R0<.97)return 'El Sol es '+f2(1/R0)+' veces más ancho';
+ if(R0<1.03)return 'Radio solar: 695.700 km';
+ let h=null;PL.forEach(p=>{if(p[1]<=au)h=p});
+ return h?'En el lugar del Sol, engulliría hasta la órbita de '+h[0]:'En el lugar del Sol, no llegaría a la órbita de Mercurio'}
+
+function layout(){
+ const showSun=cmp&&Math.abs(Math.log10(R0))>.02;
+ sun.vis=showSun;small=null;
+ if(!showSun){sel.tS=1;sel.tX=0;fitW=1.3;return}
+ // radios relativos al más grande (=1), comparación lineal real
+ const sm=Math.min(R0,1)/Math.max(R0,1),d=1+.4+sm;          // d = distancia entre centros (separación borde a borde = .4)
+ const big=R0>1?sel:sun;small=R0>1?sun:sel;
+ // Centro geométrico de la comparativa = punto medio entre ambos centros = origen = eje de la cámara.
+ // El zoom (rueda/pellizco) y el encuadre se hacen alrededor de ese punto, no de la estrella grande.
+ big.tS=1;big.tX=-d/2;small.tS=sm;small.tX=d/2;
+ labTxt=small===sun?'Sol (a escala)':(nm||typeName());
+ fitW=(d/2+1)*1.15;
+}
+
+function upd(){
+ const compact=kind!=='star';
+ const L=R0*R0*Math.pow(T0/5778,4);
+ // Color y granulación dependen solo de la CLASE; el brillo es el mismo para todas (no se quema la imagen)
+ sel.col.value.copy(compact?new THREE.Color(.6,.8,1):bb(P[ci][1]));
+ sel.uI.value=1.3;sel.uK.value=compact?.5:.9;
+ sel.uHole.value=compact?0:.98;
+ sel.uConv.value=compact?0:[0,0,0,.6,1,1,1][ci];
+ sel.uGran.value=18;
+ beams.visible=kind==='pulsar';
+ bloom.strength=bloomS;bloom.radius=.6;bloom.threshold=1;R.toneMappingExposure=1;
+ $('name').textContent=nm||typeName();
+ $('sub').textContent=compact?typeName()+' · ~'+fmt(T0)+' K':typeName()+' · Clase '+P[ci][0]+' · ~'+fmt(P[ci][1])+' K';
+ $('info').innerHTML=f2(R0)+' × el radio del Sol · '+f2(L)+' × su luminosidad<br>'+sizeText();
+ [...btns.children].forEach((b,j)=>b.classList.toggle('on',!compact&&j===ci));
+ [...cmp2.children].forEach((b,j)=>b.classList.toggle('on',(kind==='ns'&&j===0)||(kind==='pulsar'&&j===1)));
+ layout();
+}
+sync();
+
+// ---------- Interacción ----------
+let drag=false,zoom=1,yaw=0,pitch=.12,curD=6;const ptr=new Map();let pd=0;
+const pdist=()=>{const [a,b]=[...ptr.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])};
+function setDrag(v){if(drag!==v){drag=v;rs()}}
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);if(ptr.size===2)pd=pdist();setDrag(true)};
+const up=e=>{ptr.delete(e.pointerId);if(!ptr.size)setDrag(false);else if(ptr.size===1)pd=0};
+cv.onpointerup=up;cv.onpointercancel=up;
+cv.onpointermove=e=>{const o=ptr.get(e.pointerId);if(!o)return;
+ if(ptr.size===2){ptr.set(e.pointerId,[e.clientX,e.clientY]);const nd=pdist();if(pd)zoom=clamp(zoom*pd/nd,.5,3);pd=nd;return}
+ yaw-=(e.clientX-o[0])*.006;pitch=clamp(pitch+(e.clientY-o[1])*.006,-1.4,1.4);
+ ptr.set(e.pointerId,[e.clientX,e.clientY])};
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(e.deltaY*.001),.5,3)},{passive:false});
+
+function rs(){const w=innerWidth,h=innerHeight,r=Math.min(devicePixelRatio,2)*quality*(drag?.75:1);
+ R.setPixelRatio(r);R.setSize(w,h,false);comp.setPixelRatio(r);comp.setSize(w,h);
+ pr.value=r;C.aspect=w/h;C.updateProjectionMatrix()}
+addEventListener('resize',rs);rs();
+
+// Anillo-marcador para el objeto pequeño (demasiado chico para verse a escala)
+const ringEl=$('ring'),v3=new THREE.Vector3();
+function ring(){
+ if(!showLab||!small||!sun.vis){ringEl.style.display='none';return}
+ const w=innerWidth,h=innerHeight,rpx=small.s*(h/2)/(TN*curD);
+ if(rpx*2>46){ringEl.style.display='none';return}
+ v3.set(small.x,0,0).project(C);
+ const d=Math.max(2*rpx+12,24);
+ ringEl.style.cssText=`display:block;left:${(v3.x*.5+.5)*w}px;top:${(-v3.y*.5+.5)*h}px;width:${d}px;height:${d}px`;
+ $('rlab').textContent=labTxt}
+
+// ---------- Menú de opciones ----------
+const panel=$('panel');panel.style.display=innerWidth>700?'flex':'none';
+$('btn-opts').onclick=e=>{e.preventDefault();panel.style.display=panel.style.display==='none'?'flex':'none'};
+setTimeout(()=>{const h=$('hint-drag');if(h)h.style.display='none'},5000);
+const btnFs=$('btn-fullscreen');
+btnFs.addEventListener('click',e=>{e.preventDefault();
+ if(!document.fullscreenElement&&!document.webkitFullscreenElement){
+  const d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;
+  if(rq){const p=rq.call(d);if(p&&p.catch)p.catch(err=>console.log(err.message))}else alert('Tu navegador no soporta pantalla completa automática.')
+ }else{const ex=document.exitFullscreen||document.webkitExitFullscreen;if(ex)ex.call(document)}});
+const onFS=()=>{btnFs.innerHTML=(document.fullscreenElement||document.webkitFullscreenElement)?'[x] Salir de Pantalla':'[ ] Pantalla Completa'};
+document.addEventListener('fullscreenchange',onFS);document.addEventListener('webkitfullscreenchange',onFS);
+
+let last=0;
+requestAnimationFrame(function loop(t){requestAnimationFrame(loop);
+ const dt=Math.min((t-last)/1000,.1);last=t;U.time.value=t/1000;
+ if(!drag&&auto)yaw+=.05*dt;
+ // La cámara orbita alrededor del centro geométrico de la comparativa (el origen); las estrellas no giran
+ const fit=Math.max(1.6/TN,fitW/(TN*C.aspect))+1;
+ curD+=(fit*zoom-curD)*(1-Math.exp(-dt*7));
+ C.position.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)).multiplyScalar(curD);
+ C.lookAt(0,0,0);C.updateMatrixWorld();
+ const k=1-Math.exp(-dt*5);
+ for(const o of [sel,sun]){o.s+=(o.tS-o.s)*k;o.x+=(o.tX-o.x)*k;
+  o.m.position.x=o.c.position.x=o.x;o.m.scale.setScalar(o.s);o.c.scale.setScalar(o.s);
+  o.c.quaternion.copy(C.quaternion)}                  // la corona siempre mira a la cámara
+ if(kind!=='star')sel.c.scale.setScalar(Math.max(sel.s,.008*curD));   // el disco real es subpíxel: solo se ve el halo
+ if(kind==='pulsar'){beams.position.x=sel.x;spin.rotation.y=t/1000*5.2;beams.updateMatrixWorld(true);
+  bd.set(0,1,0).transformDirection(tilt.matrixWorld);bc.copy(C.position).sub(beams.position).normalize();
+  const pl=Math.pow(Math.abs(bd.dot(bc)),6);bU.uPulse.value=pl;sel.uI.value=1.1*(.6+pl)}   // destello cuando el haz apunta a la cámara
+ sun.m.visible=sun.vis;sun.c.visible=sun.vis&&showCor;sel.c.visible=showCor;
+ ring();comp.render()});
+</script>
+</body>
+</html>
