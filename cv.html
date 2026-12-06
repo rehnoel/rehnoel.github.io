@@ -1,203 +1,449 @@
 ﻿<!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="ink">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CV & Portafolio | Leonardo N. Hernandez</title>
-
-    <!-- Google Fonts: Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css">
-
-    <!-- Material Web Components -->
-    <script type="importmap">
-      {
-        "imports": {
-          "@material/web/": "https://esm.run/@material/web/"
-        }
-      }
-    </script>
-    <script type="module">
-      import '@material/web/all.js';
-    </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CV &amp; Portafolio | Leonardo N. Hernández</title>
+  <script>
+    (function(){try{var t=localStorage.getItem('ip-theme');if(t==='paper'||t==='ink'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="ink-paper.css">
 </head>
 <body>
-    <nav>
-        <ul class="nav-links">
-            <li><a href="index.html" class="nav-link">Inicio</a></li>
-            <li><a href="cv.html" class="nav-link active">CV / Portafolio</a></li>
-            <li><a href="blog.html" class="nav-link">Blog</a></li>
-            <li><a href="museo.html" class="nav-link">Museo</a></li>
-        </ul>
-    </nav>
-
-    <header>
-        <h1>CV & Portafolio</h1>
-        <h2>Mi trayectoria y experiencia</h2>
-    </header>
-
-    <div class="container">
-        <!-- SECCIÓN CV -->
-        <div id="cv-section" class="content-section active">
-            
-            <section style="margin-bottom: 3rem;">
-                <h3 class="section-title">Resumen Profesional</h3>
-                <p>Graduado en Ingeniería Eléctrica y Electrónica con una sólida base en investigación científica y experiencia industrial práctica en diseño de productos e ingeniería de mantenimiento. Interesado en instrumentación, desarrollo de sensores y microelectrónica aplicada.</p>
-            </section>
-
-            <section style="margin-bottom: 3rem;">
-                <h3 class="section-title">Experiencia Profesional</h3>
-                
-                <div class="card">
-                    <div class="card-header">
-                        <h4>Design Intern</h4>
-                        <span class="card-date">Ene – Jun 2026</span>
-                    </div>
-                    <p style="margin-top: -5px; font-size: 0.9rem;"><em>Chamberlain Group</em></p>
-                    <ul class="cv-list">
-                        <li>Colaboración en el proceso de Pruebas de Verificación de Diseño (DVT) para soluciones de acceso electrónico.</li>
-                        <li>Ejecución de la caracterización de componentes electrónicos para asegurar el cumplimiento de estándares de ingeniería.</li>
-                        <li>Identificación de oportunidades de reducción de costos e impulso a la productividad mediante el análisis de componentes alternativos.</li>
-                        <li>Uso de Windchill y SAP para la gestión de datos de ingeniería y seguimiento del ciclo de vida en 3 proyectos activos.</li>
-                        <li>Depuración de hardware, mantenimiento de placas (soldadura SMT/THT) y solución de problemas en equipos multidisciplinarios.</li>
-                    </ul>
-                </div>
-                
-                <div class="card">
-                    <div class="card-header">
-                        <h4>BioMEMS Research Intern</h4>
-                        <span class="card-date">May – Nov 2024</span>
-                    </div>
-                    <p style="margin-top: -5px; font-size: 0.9rem;"><em>Instituto de Ingeniería, UNAM</em></p>
-                    <ul class="cv-list">
-                        <li>Fabricación de nanofibras mediante electrohilado con polímeros compuestos para investigación especializada.</li>
-                        <li>Validación y depuración de configuraciones experimentales para garantizar la seguridad y reproducibilidad de los datos.</li>
-                        <li>Caracterización de la morfología de nanofibras mediante Microscopía Electrónica de Barrido (SEM).</li>
-                    </ul>
-                </div>
-            </section>
-
-            <section style="margin-bottom: 3rem;">
-                <h3 class="section-title">Educación</h3>
-                
-                <div class="card">
-                    <div class="card-header">
-                        <h4>B.S. Ingeniería Eléctrica y Electrónica</h4>
-                        <span class="card-date">2019 – 2026</span>
-                    </div>
-                    <p style="margin-top: -5px; font-size: 0.9rem;"><em>UNAM</em></p>
-                    <ul class="cv-list">
-                        <li><strong>Estado:</strong> 100% de los créditos completados (Título en trámite).</li>
-                        <li><strong>Especialidad:</strong> Electrónica.</li>
-                        <li><strong>Cursos relevantes:</strong> Tecnología MEMS, Sistemas Embebidos, Física de Semiconductores, Diseño Digital, Circuitos Integrados Analógicos, Instrumentación de Radiofrecuencia (RF).</li>
-                    </ul>
-                </div>
-
-                <div class="card">
-                    <div class="card-header">
-                        <h4>Técnico en Sistemas Digitales</h4>
-                        <span class="card-date">2016 – 2019</span>
-                    </div>
-                    <p style="margin-top: -5px; font-size: 0.9rem;"><em>CECYT 9, IPN</em></p>
-                    <ul class="cv-list">
-                        <li><strong>Enfoque:</strong> Arquitectura de Microprocesadores, Microcontroladores y Lógica Secuencial.</li>
-                    </ul>
-                </div>
-            </section>
-
-            <section style="margin-bottom: 3rem;">
-                <h3 class="section-title">Proyectos y Publicaciones</h3>
-                
-                <div class="card">
-                    <div class="card-header">
-                        <h4>IAC 2025 — Sídney, Australia</h4>
-                        <span class="card-date">Sep 2025</span>
-                    </div>
-                    <ul class="cv-list">
-                        <li><strong>Autor Principal:</strong> "Microfluidic technologies for the search for life on icy moons". Presentado en el 76º IAC.</li>
-                    </ul>
-                </div>
-                
-                <div class="card">
-                    <div class="card-header">
-                        <h4>LXVII Congreso Nacional de Física — UNAM</h4>
-                        <span class="card-date">Oct 2024</span>
-                    </div>
-                    <ul class="cv-list">
-                        <li><strong>Póster:</strong> "Fabrication and characterization of nanofibers of a nanocomposite with carbon nanotubes".</li>
-                    </ul>
-                </div>
-
-                <div class="card">
-                    <div class="card-header">
-                        <h4>Proyecto KANAN SIAFI — Visión por Computadora</h4>
-                        <span class="card-date">Sep 2021 – Ene 2022</span>
-                    </div>
-                    <ul class="cv-list">
-                        <li>Desarrollo de rutinas de control de drones e integración de módulos de visión por computadora usando Microsoft AirSim.</li>
-                        <li>Asistencia en la recopilación y preprocesamiento de datos para tareas de machine learning de vuelo autónomo.</li>
-                    </ul>
-                </div>
-            </section>
-
-            <section style="margin-bottom: 3rem;">
-                <h3 class="section-title">Liderazgo y Extracurriculares</h3>
-                
-                <div class="card">
-                    <div class="card-header">
-                        <h4>Presidente — IEEE Circuits and Systems Society, UNAM</h4>
-                        <span class="card-date">Ago 2022 – Dic 2023</span>
-                    </div>
-                    <ul class="cv-list">
-                        <li>Liderazgo y organización de 3 talleres técnicos sobre Diseño de PCBs (Eagle, Fusion 360) para más de 30 estudiantes.</li>
-                    </ul>
-                </div>
-                
-                <div class="card">
-                    <div class="card-header">
-                        <h4>Coordinador de Difusión — Asociación Aeroespacial (AAFI)</h4>
-                        <span class="card-date">Mar – Oct 2022</span>
-                    </div>
-                    <ul class="cv-list">
-                        <li>Ponente en el NASA Space Apps Challenge y coordinador del equipo de voluntarios.</li>
-                    </ul>
-                </div>
-            </section>
-
-            <section style="margin-bottom: 3rem;">
-                <h3 class="section-title">Habilidades Técnicas</h3>
-                <div style="margin-top: 1rem;">
-                    <span class="skills-tag">Power Analyzer</span>
-                    <span class="skills-tag">VNA</span>
-                    <span class="skills-tag">Osciloscopios</span>
-                    <span class="skills-tag">Altium Designer</span>
-                    <span class="skills-tag">KiCad</span>
-                    <span class="skills-tag">EAGLE</span>
-                    <span class="skills-tag">Fusion 360</span>
-                    <span class="skills-tag">LTSpice</span>
-                    <span class="skills-tag">Python</span>
-                    <span class="skills-tag">Matlab/Simulink</span>
-                    <span class="skills-tag">C (Embedded)</span>
-                    <span class="skills-tag">VHDL</span>
-                    <span class="skills-tag">ARM Cortex-M4</span>
-                    <span class="skills-tag">Intel Cyclone IV FPGA</span>
-                    <span class="skills-tag">Arduino</span>
-                    <span class="skills-tag">FreeRTOS</span>
-                </div>
-            </section>
-
-            <section>
-                <h3 class="section-title">Contacto</h3>
-                <p>Puedes ver más de mis repositorios en mi <a href="https://github.com/rehnoel" target="_blank" rel="noopener noreferrer">GitHub</a> o contactarme a través de <a href="https://www.linkedin.com/in/rehnoel/" target="_blank" rel="noopener noreferrer">LinkedIn</a>. Siempre abierto a charlar sobre electrónica espacial o diseño de hardware.</p>
-            </section>
-        </div>
+  <!-- Mobile Bar -->
+  <header class="ip-mobile-bar">
+    <a href="index.html" class="ip-mobile-brand">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 2"/>
+        <ellipse cx="12" cy="12" rx="10" ry="3.8" transform="rotate(-24 12 12)" stroke="currentColor" stroke-width="1.25"/>
+        <circle cx="12" cy="12" r="2.3" fill="currentColor"/>
+      </svg>
+      <span>CV / PORTAFOLIO</span>
+    </a>
+    <div class="ip-mobile-actions">
+      <button type="button" class="ip-icon-btn" data-theme-toggle aria-label="Cambiar modo Ink o Paper">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="12" cy="12" r="5"></circle>
+          <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+        </svg>
+      </button>
+      <button type="button" id="ip-menu-btn" class="ip-icon-btn" aria-label="Abrir navegación">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M4 7h16M4 12h16M4 17h16"></path>
+        </svg>
+      </button>
     </div>
+  </header>
+  <div id="ip-backdrop" class="ip-backdrop"></div>
 
-    <footer>
-        <p>&copy; 2026 Leonardo Nicolas Hernandez. Construido con ❤️, HTML y CSS puro.</p>
-    </footer>
+  <div class="ip-shell">
+    <!-- Left Sidebar -->
+    <aside id="ip-sidebar" class="ip-sidebar">
+      <div>
+        <div class="ip-brand-row">
+          <a href="index.html" class="ip-brand">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 2"/>
+              <ellipse cx="12" cy="12" rx="10" ry="3.8" transform="rotate(-24 12 12)" stroke="currentColor" stroke-width="1.25"/>
+              <circle cx="12" cy="12" r="2.3" fill="currentColor"/>
+            </svg>
+            <span>L. HERNÁNDEZ</span>
+          </a>
+          <span class="ip-version">2026</span>
+        </div>
+
+        <p class="ip-bio">
+          Ingeniero Eléctrico Electrónico. Hardware, BioMEMS y herramientas interactivas de mediación científica y astronomía.
+        </p>
+
+        <div class="ip-sidebar-cta">
+          <a href="#contacto" class="ip-btn ip-btn-secondary">
+            <span>Contacto</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+
+        <nav class="ip-nav" aria-label="Navegación principal">
+          <a href="index.html" class="ip-nav-item">
+            <span class="ip-glyph">⌂</span>
+            <span>Inicio</span>
+          </a>
+
+          <div class="ip-nav-group">
+            <a href="museo.html" class="ip-nav-heading">
+              <span class="ip-glyph">◫</span>
+              <span>Museo</span>
+            </a>
+            <div class="ip-tree">
+              <a href="museo.html#estrellas" class="ip-nav-item">
+                <span class="ip-glyph">✦</span>
+                <span class="ip-truncate">Tipos de Estrellas 3D</span>
+              </a>
+              <a href="museo.html#agujero3d" class="ip-nav-item">
+                <span class="ip-glyph">◉</span>
+                <span class="ip-truncate">Agujero Negro 3D</span>
+              </a>
+              <a href="museo.html#anatomia" class="ip-nav-item">
+                <span class="ip-glyph">◎</span>
+                <span class="ip-truncate">Anatomía Agujero Negro</span>
+              </a>
+              <a href="museo.html#nebulosa" class="ip-nav-item">
+                <span class="ip-glyph">◌</span>
+                <span class="ip-truncate">Nebulosa de la Hélice</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="ip-nav-group">
+            <a href="blog.html" class="ip-nav-heading">
+              <span class="ip-glyph">▤</span>
+              <span>Blog</span>
+            </a>
+            <div class="ip-tree">
+              <a href="rectificadores.html" class="ip-nav-item">
+                <span class="ip-glyph">∿</span>
+                <span class="ip-truncate">Rectificadores de Onda</span>
+              </a>
+              <a href="blog.html#pcb" class="ip-nav-item">
+                <span class="ip-glyph">⊞</span>
+                <span class="ip-truncate">Integridad en PCBs</span>
+              </a>
+              <a href="blog.html#biomems" class="ip-nav-item">
+                <span class="ip-glyph">◈</span>
+                <span class="ip-truncate">BioMEMS Espacial</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="ip-nav-group">
+            <a href="cv.html" class="ip-nav-item active">
+              <span class="ip-glyph">◩</span>
+              <span>CV / Portafolio</span>
+            </a>
+          </div>
+        </nav>
+      </div>
+
+      <div class="ip-sidebar-footer">
+        <div class="ip-socials">
+          <a href="https://github.com/rehnoel" target="_blank" rel="noopener noreferrer" title="GitHub">GH</a>
+          <a href="https://www.linkedin.com/in/rehnoel/" target="_blank" rel="noopener noreferrer" title="LinkedIn">IN</a>
+        </div>
+        <div class="ip-theme-wrap">
+          <span class="ip-theme-label" data-theme-label>Ink</span>
+          <button type="button" class="ip-icon-btn" data-theme-toggle aria-label="Cambiar entre modo Paper e Ink">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="5"></circle>
+              <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Center Editorial Column -->
+    <main class="ip-main">
+      <div class="ip-hero">
+        <canvas id="halftone-canvas" data-halftone="circuit"></canvas>
+        <div class="ip-hero-fade"></div>
+      </div>
+
+      <div class="ip-content">
+        <div class="ip-kicker">
+          <span>◩</span>
+          <span>CV &amp; Portafolio · Trayectoria</span>
+        </div>
+
+        <h1 class="ip-title">Leonardo Nicolás Hernández</h1>
+
+        <p class="ip-lead">
+          Graduado en Ingeniería Eléctrica y Electrónica con sólida base en investigación científica y experiencia industrial práctica en diseño de productos e ingeniería de mantenimiento. Interesado en instrumentación, desarrollo de sensores y microelectrónica aplicada.
+        </p>
+
+        <div class="ip-actions">
+          <a href="https://github.com/rehnoel" target="_blank" rel="noopener noreferrer" class="ip-btn ip-btn-primary">
+            <span>GitHub</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+          <a href="https://www.linkedin.com/in/rehnoel/" target="_blank" rel="noopener noreferrer" class="ip-btn ip-btn-secondary">
+            <span>LinkedIn</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+
+        <div class="ip-meta-strip">
+          <div class="ip-meta-cell">
+            <div class="ip-meta-label">Grado</div>
+            <div class="ip-meta-value">B.S. Ing. Eléctrica y Electrónica</div>
+          </div>
+          <div class="ip-meta-cell">
+            <div class="ip-meta-label">Universidad</div>
+            <div class="ip-meta-value">UNAM (2019–2026)</div>
+          </div>
+          <div class="ip-meta-cell">
+            <div class="ip-meta-label">Especialidad</div>
+            <div class="ip-meta-value">Electrónica &amp; BioMEMS</div>
+          </div>
+          <div class="ip-meta-cell">
+            <div class="ip-meta-label">Estado</div>
+            <div class="ip-meta-value">100% créditos</div>
+          </div>
+        </div>
+
+        <!-- Experiencia Profesional -->
+        <section class="ip-section" id="experiencia">
+          <div class="ip-section-header">
+            <h2 class="ip-section-title">Experiencia Profesional</h2>
+            <span class="ip-section-count">02 ROLES</span>
+          </div>
+
+          <div class="ip-list">
+            <article class="ip-entry">
+              <div class="ip-entry-top">
+                <h3 class="ip-entry-title">Design Intern</h3>
+                <span class="ip-entry-date">Ene – Jun 2026</span>
+              </div>
+              <div class="ip-entry-sub">Chamberlain Group</div>
+              <ul class="ip-entry-list">
+                <li>Colaboración en el proceso de Pruebas de Verificación de Diseño (DVT) para soluciones de acceso electrónico.</li>
+                <li>Ejecución de la caracterización de componentes electrónicos para asegurar el cumplimiento de estándares de ingeniería.</li>
+                <li>Identificación de oportunidades de reducción de costos e impulso a la productividad mediante el análisis de componentes alternativos.</li>
+                <li>Uso de Windchill y SAP para la gestión de datos de ingeniería y seguimiento del ciclo de vida en 3 proyectos activos.</li>
+                <li>Depuración de hardware, mantenimiento de placas (soldadura SMT/THT) y solución de problemas en equipos multidisciplinarios.</li>
+              </ul>
+            </article>
+
+            <article class="ip-entry">
+              <div class="ip-entry-top">
+                <h3 class="ip-entry-title">BioMEMS Research Intern</h3>
+                <span class="ip-entry-date">May – Nov 2024</span>
+              </div>
+              <div class="ip-entry-sub">Instituto de Ingeniería, UNAM</div>
+              <ul class="ip-entry-list">
+                <li>Fabricación de nanofibras mediante electrohilado con polímeros compuestos para investigación especializada.</li>
+                <li>Validación y depuración de configuraciones experimentales para garantizar la seguridad y reproducibilidad de los datos.</li>
+                <li>Caracterización de la morfología de nanofibras mediante Microscopía Electrónica de Barrido (SEM).</li>
+              </ul>
+            </article>
+          </div>
+        </section>
+
+        <!-- Educación -->
+        <section class="ip-section" id="educacion">
+          <div class="ip-section-header">
+            <h2 class="ip-section-title">Educación</h2>
+            <span class="ip-section-count">02 GRADOS</span>
+          </div>
+
+          <div class="ip-list">
+            <article class="ip-entry">
+              <div class="ip-entry-top">
+                <h3 class="ip-entry-title">B.S. Ingeniería Eléctrica y Electrónica</h3>
+                <span class="ip-entry-date">2019 – 2026</span>
+              </div>
+              <div class="ip-entry-sub">Universidad Nacional Autónoma de México (UNAM)</div>
+              <ul class="ip-entry-list">
+                <li><strong>Estado:</strong> 100% de los créditos completados (Título en trámite).</li>
+                <li><strong>Especialidad:</strong> Electrónica.</li>
+                <li><strong>Cursos relevantes:</strong> Tecnología MEMS, Sistemas Embebidos, Física de Semiconductores, Diseño Digital, Circuitos Integrados Analógicos, Instrumentación de Radiofrecuencia (RF).</li>
+              </ul>
+            </article>
+
+            <article class="ip-entry">
+              <div class="ip-entry-top">
+                <h3 class="ip-entry-title">Técnico en Sistemas Digitales</h3>
+                <span class="ip-entry-date">2016 – 2019</span>
+              </div>
+              <div class="ip-entry-sub">CECyT 9, Instituto Politécnico Nacional (IPN)</div>
+              <ul class="ip-entry-list">
+                <li><strong>Enfoque:</strong> Arquitectura de Microprocesadores, Microcontroladores y Lógica Secuencial.</li>
+              </ul>
+            </article>
+          </div>
+        </section>
+
+        <!-- Proyectos y Publicaciones -->
+        <section class="ip-section" id="publicaciones">
+          <div class="ip-section-header">
+            <h2 class="ip-section-title">Proyectos y Publicaciones</h2>
+            <span class="ip-section-count">03 HITOS</span>
+          </div>
+
+          <div class="ip-list">
+            <article class="ip-entry">
+              <div class="ip-entry-top">
+                <h3 class="ip-entry-title">IAC 2025 — Sídney, Australia</h3>
+                <span class="ip-entry-date">Sep 2025</span>
+              </div>
+              <ul class="ip-entry-list">
+                <li><strong>Autor Principal:</strong> "Microfluidic technologies for the search for life on icy moons". Presentado en el 76º International Astronautical Congress (IAC).</li>
+              </ul>
+            </article>
+
+            <article class="ip-entry">
+              <div class="ip-entry-top">
+                <h3 class="ip-entry-title">LXVII Congreso Nacional de Física — UNAM</h3>
+                <span class="ip-entry-date">Oct 2024</span>
+              </div>
+              <ul class="ip-entry-list">
+                <li><strong>Póster:</strong> "Fabrication and characterization of nanofibers of a nanocomposite with carbon nanotubes".</li>
+              </ul>
+            </article>
+
+            <article class="ip-entry">
+              <div class="ip-entry-top">
+                <h3 class="ip-entry-title">Proyecto KANAN SIAFI — Visión por Computadora</h3>
+                <span class="ip-entry-date">Sep 2021 – Ene 2022</span>
+              </div>
+              <ul class="ip-entry-list">
+                <li>Desarrollo de rutinas de control de drones e integración de módulos de visión por computadora usando Microsoft AirSim.</li>
+                <li>Asistencia en la recopilación y preprocesamiento de datos para tareas de machine learning de vuelo autónomo.</li>
+              </ul>
+            </article>
+          </div>
+        </section>
+
+        <!-- Liderazgo -->
+        <section class="ip-section" id="liderazgo">
+          <div class="ip-section-header">
+            <h2 class="ip-section-title">Liderazgo y Extracurriculares</h2>
+            <span class="ip-section-count">02 ROLES</span>
+          </div>
+
+          <div class="ip-list">
+            <article class="ip-entry">
+              <div class="ip-entry-top">
+                <h3 class="ip-entry-title">Presidente — IEEE Circuits and Systems Society, UNAM</h3>
+                <span class="ip-entry-date">Ago 2022 – Dic 2023</span>
+              </div>
+              <ul class="ip-entry-list">
+                <li>Liderazgo y organización de 3 talleres técnicos sobre Diseño de PCBs (Eagle, Fusion 360) para más de 30 estudiantes.</li>
+              </ul>
+            </article>
+
+            <article class="ip-entry">
+              <div class="ip-entry-top">
+                <h3 class="ip-entry-title">Coordinador de Difusión — Asociación Aeroespacial (AAFI)</h3>
+                <span class="ip-entry-date">Mar – Oct 2022</span>
+              </div>
+              <ul class="ip-entry-list">
+                <li>Ponente en el NASA Space Apps Challenge y coordinador del equipo de voluntarios.</li>
+              </ul>
+            </article>
+          </div>
+        </section>
+
+        <!-- Habilidades Técnicas -->
+        <section class="ip-section" id="habilidades">
+          <div class="ip-section-header">
+            <h2 class="ip-section-title">Habilidades Técnicas</h2>
+            <span class="ip-section-count">16 HERRAMIENTAS</span>
+          </div>
+
+          <div class="ip-tags">
+            <span class="ip-tag">Power Analyzer</span>
+            <span class="ip-tag">VNA</span>
+            <span class="ip-tag">Osciloscopios</span>
+            <span class="ip-tag">Altium Designer</span>
+            <span class="ip-tag">KiCad</span>
+            <span class="ip-tag">EAGLE</span>
+            <span class="ip-tag">Fusion 360</span>
+            <span class="ip-tag">LTSpice</span>
+            <span class="ip-tag">Python</span>
+            <span class="ip-tag">Matlab/Simulink</span>
+            <span class="ip-tag">C (Embedded)</span>
+            <span class="ip-tag">VHDL</span>
+            <span class="ip-tag">ARM Cortex-M4</span>
+            <span class="ip-tag">Intel Cyclone IV FPGA</span>
+            <span class="ip-tag">Arduino</span>
+            <span class="ip-tag">FreeRTOS</span>
+          </div>
+        </section>
+
+        <!-- Contacto -->
+        <section class="ip-section" id="contacto">
+          <div class="ip-section-header">
+            <h2 class="ip-section-title">Contacto</h2>
+          </div>
+          <p class="ip-entry-body">
+            Puedes ver más de mis repositorios en mi <a class="ip-inline-link" href="https://github.com/rehnoel" target="_blank" rel="noopener noreferrer">GitHub</a> o contactarme a través de <a class="ip-inline-link" href="https://www.linkedin.com/in/rehnoel/" target="_blank" rel="noopener noreferrer">LinkedIn</a>. Siempre abierto a charlar sobre electrónica espacial, microfluídica o diseño de hardware.
+          </p>
+        </section>
+      </div>
+    </main>
+
+    <!-- Right Column (Index) -->
+    <aside class="ip-aside">
+      <div>
+        <div class="ip-aside-title">En esta página</div>
+        <div class="ip-timeline">
+          <div class="ip-tl-item latest">
+            <span class="ip-tl-dot"></span>
+            <div class="ip-tl-head">
+              <a href="#experiencia" class="ip-tl-name">Experiencia</a>
+              <span class="ip-tl-date">2024–2026</span>
+            </div>
+            <p class="ip-tl-desc">Chamberlain Group e Instituto de Ingeniería UNAM.</p>
+          </div>
+
+          <div class="ip-tl-item">
+            <span class="ip-tl-dot"></span>
+            <div class="ip-tl-head">
+              <a href="#educacion" class="ip-tl-name">Educación</a>
+              <span class="ip-tl-date">2016–2026</span>
+            </div>
+            <p class="ip-tl-desc">Ingeniería en UNAM y Sistemas Digitales en CECyT 9.</p>
+          </div>
+
+          <div class="ip-tl-item">
+            <span class="ip-tl-dot"></span>
+            <div class="ip-tl-head">
+              <a href="#publicaciones" class="ip-tl-name">Publicaciones</a>
+              <span class="ip-tl-date">2021–2025</span>
+            </div>
+            <p class="ip-tl-desc">IAC 2025 Sídney, Congreso de Física y KANAN SIAFI.</p>
+          </div>
+
+          <div class="ip-tl-item">
+            <span class="ip-tl-dot"></span>
+            <div class="ip-tl-head">
+              <a href="#liderazgo" class="ip-tl-name">Liderazgo</a>
+              <span class="ip-tl-date">2022–2023</span>
+            </div>
+            <p class="ip-tl-desc">IEEE CAS UNAM y Asociación Aeroespacial AAFI.</p>
+          </div>
+
+          <div class="ip-tl-item">
+            <span class="ip-tl-dot"></span>
+            <div class="ip-tl-head">
+              <a href="#habilidades" class="ip-tl-name">Habilidades</a>
+              <span class="ip-tl-date">Stack</span>
+            </div>
+            <p class="ip-tl-desc">Instrumentación RF, PCB CAD, embebidos y FPGA.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="ip-aside-footer">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" class="ip-watermark" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1" stroke-dasharray="2 2"/>
+          <ellipse cx="12" cy="12" rx="10" ry="3.8" transform="rotate(-24 12 12)" stroke="currentColor" stroke-width="1"/>
+          <circle cx="12" cy="12" r="2.2" fill="currentColor"/>
+        </svg>
+        <p class="ip-aside-note">
+          Disponible para proyectos de hardware, instrumentación científica y BioMEMS.
+        </p>
+        <div class="ip-colophon">
+          <span>© 2026 L. Hernández</span>
+          <span>CV</span>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script src="js/ink-paper.js"></script>
 </body>
 </html>
-
