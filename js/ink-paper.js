@@ -149,6 +149,280 @@
       return Math.round(a + (b - a) * t);
     }
 
+    // Dedicated crisp pixel-art nebula renderer ('nebula-sky', inspired by Blue Nebula pixel art)
+    if (kind === 'nebula-sky') {
+      const PAPER_PAL = [
+        [236, 233, 226], // 0: archival paper void
+        [221, 217, 207], // 1: outer dust fringe
+        [187, 189, 182], // 2: upper cloud body
+        [124, 140, 140], // 3: midtone rim
+        [63, 86, 90],    // 4: glowing spine
+        [26, 33, 33]     // 5: peak core & star flares
+      ];
+      const INK_PAL = [
+        [24, 28, 29],    // 0: deep slate-ink void
+        [33, 46, 51],    // 1: outer dust fringe
+        [45, 72, 84],    // 2: upper cloud body
+        [72, 122, 136],  // 3: midtone rim
+        [126, 186, 192], // 4: glowing spine
+        [231, 229, 223]  // 5: peak core & star flares
+      ];
+
+      let pw = 200;
+      let ph = 128;
+      let imgData = null;
+
+      function resizePixel() {
+        const rect = canvas.getBoundingClientRect();
+        const cw = Math.max(320, Math.floor(rect.width));
+        const ch = Math.max(200, Math.floor(rect.height));
+        const pixelScale = cw > 900 ? 5 : 4;
+        pw = Math.max(120, Math.floor(cw / pixelScale));
+        ph = Math.max(84, Math.floor(ch / pixelScale));
+        canvas.width = pw;
+        canvas.height = ph;
+        ctx.imageSmoothingEnabled = false;
+        imgData = ctx.createImageData(pw, ph);
+      }
+
+      function renderPixelNebula(t) {
+        if (!imgData) return;
+        pointerX += (targetX - pointerX) * 0.08;
+        pointerY += (targetY - pointerY) * 0.08;
+
+        const targetMix = getTheme() === 'ink' ? 1 : 0;
+        if (reducedMotion) {
+          themeMix = targetMix;
+        } else {
+          themeMix += (targetMix - themeMix) * 0.16;
+          if (Math.abs(targetMix - themeMix) < 0.005) themeMix = targetMix;
+        }
+
+        // Build current interpolated 6-color pixel palette
+        const pal = [];
+        for (let c = 0; c < 6; c++) {
+          pal.push([
+            lerpChannel(PAPER_PAL[c][0], INK_PAL[c][0], themeMix),
+            lerpChannel(PAPER_PAL[c][1], INK_PAL[c][1], themeMix),
+            lerpChannel(PAPER_PAL[c][2], INK_PAL[c][2], themeMix)
+          ]);
+        }
+
+        const data = imgData.data;
+        const shiftX = pointerX * 0.025;
+        const shiftY = pointerY * 0.02;
+
+        // Precompute planet center (upper-right area so lower-left stays clear for avatar/title)
+        const planetX = 0.83 - shiftX * 0.6;
+        const planetY = 0.66 - shiftY * 0.6;
+        const planetR = 0.068;
+
+        for (let y = 0; y < ph; y++) {
+          const py = y / ph + shiftY;
+          for (let x = 0; x < pw; x++) {
+            const px = x / pw + shiftX;
+
+            // Organic domain-warped fBM for painterly pixel-art cloud clusters
+            const wx = fbm(px * 4.2 + 1.3 + t * 0.015, py * 4.2 + 0.7) * 0.16;
+            const wy = fbm(px * 4.2 + 5.1, py * 4.2 + 2.9 - t * 0.012) * 0.14;
+            const qx = px + wx;
+            const qy = py + wy;
+
+            const n1 = fbm(qx * 6.0 + t * 0.02, qy * 6.0);
+            const n2 = fbm(qx * 12.5 - t * 0.025, qy * 12.5 + 3.1);
+
+            // 1. Sweeping diagonal glowing spine (left-middle to right-middle)
+            const spineY = 0.44 + (px - 0.5) * 0.19 + Math.sin(px * 5.2 + 0.6) * 0.055;
+            const distSpine = Math.abs(qy - spineY);
+            const xEnv = Math.exp(-Math.pow((px - 0.54) / 0.46, 2));
+            const spine = Math.exp(-Math.pow(distSpine / (0.095 + n1 * 0.075), 2)) * (0.62 + 0.55 * xEnv);
+
+            // 2. Billowing upper-left & upper-center cloud lobes rising above the spine
+            const upperMass = (qy < spineY + 0.05)
+              ? Math.exp(-Math.pow((px - 0.40) / 0.28, 2)) *
+                Math.exp(-Math.pow((qy - (spineY - 0.15)) / 0.19, 2)) *
+                (0.45 + n1 * 0.65)
+              : 0;
+
+            // 3. Secondary dark-teal tendrils extending into upper-right
+            const upperRight = Math.exp(-Math.pow((px - 0.72) / 0.22, 2)) *
+              Math.exp(-Math.pow((qy - 0.28) / 0.16, 2)) *
+              Math.max(0, n1 - 0.34) * 0.75;
+
+            // 4. Opaque dark dust bay intruding from lower-left-center (backlit by bright rim!)
+            const bayDist = Math.hypot((px - 0.35) * 1.15, (py - 0.59) * 1.35 + (n1 - 0.5) * 0.08);
+            const dustMask = bayDist < 0.155 ? Math.min(1, (0.155 - bayDist) / 0.032) : 0;
+            const bayRim = Math.exp(-Math.pow((bayDist - 0.162) / 0.028, 2)) * (py < 0.62 ? 0.52 : 0.15);
+
+            let val = Math.max(spine, upperMass * 0.76, upperRight) * (0.72 + n2 * 0.42) + bayRim;
+            val = val * (1 - dustMask * 0.94);
+
+            // Quantize to 6 crisp pixel-art shading bands with selective 1x1 checkerboard dithering at transitions
+            const checker = ((x + y) & 1) === 0 ? 0.038 : -0.038;
+            const dithered = val + checker * (val < 0.36 ? 1.15 : 0.45);
+
+            let idx = 0;
+            if (dithered > 0.84) idx = 5;
+            else if (dithered > 0.64) idx = 4;
+            else if (dithered > 0.45) idx = 3;
+            else if (dithered > 0.28) idx = 2;
+            else if (dithered > 0.16) idx = 1;
+
+            // 5. Foreground crescent-lit pixel planet in lower-right
+            const pdx = (px - planetX) * (pw / ph);
+            const pdy = py - planetY;
+            const pd = Math.hypot(pdx, pdy);
+            if (pd < planetR) {
+              // Lit from upper-left (facing the glowing nebula spine!)
+              const nx = pdx / planetR;
+              const ny = pdy / planetR;
+              const light = (-nx * 0.68 - ny * 0.72) * 0.5 + 0.5 + (n2 - 0.5) * 0.14;
+              const pCheck = ((x + y) & 1) === 0 ? 0.06 : -0.06;
+              const lv = light + pCheck;
+              if (lv > 0.76) idx = 4;
+              else if (lv > 0.54) idx = 3;
+              else if (lv > 0.34) idx = 2;
+              else if (lv > 0.18) idx = 1;
+              else idx = 0;
+            }
+
+            const rgb = pal[idx];
+            const off = (y * pw + x) * 4;
+            data[off] = rgb[0];
+            data[off + 1] = rgb[1];
+            data[off + 2] = rgb[2];
+            data[off + 3] = 255;
+          }
+        }
+
+        function setPx(ix, iy, palIdx) {
+          if (ix < 0 || ix >= pw || iy < 0 || iy >= ph) return;
+          const rgb = pal[palIdx];
+          const off = (iy * pw + ix) * 4;
+          data[off] = rgb[0];
+          data[off + 1] = rgb[1];
+          data[off + 2] = rgb[2];
+          data[off + 3] = 255;
+        }
+
+        // 6. Crisp pixel-art stars: 4-point diamond flares, 3x3 '+' crosses, and 1x1 dots
+        for (let i = 0; i < stars.length; i++) {
+          const st = stars[i];
+          const tw = 0.5 + 0.5 * Math.sin(t * st.speed + st.phase);
+          const sx = Math.floor((st.x - shiftX * (st.bright ? 0.7 : 0.35)) * pw);
+          const sy = Math.floor((st.y - shiftY * (st.bright ? 0.7 : 0.35)) * ph);
+
+          if (st.bright) {
+            const cCore = tw > 0.35 ? 5 : 4;
+            const cArm = tw > 0.55 ? 4 : 3;
+            setPx(sx, sy, cCore);
+            setPx(sx - 1, sy, cArm);
+            setPx(sx + 1, sy, cArm);
+            setPx(sx, sy - 1, cArm);
+            setPx(sx, sy + 1, cArm);
+            if (tw > 0.45) {
+              setPx(sx - 2, sy, 3);
+              setPx(sx + 2, sy, 3);
+              setPx(sx, sy - 2, 3);
+              setPx(sx, sy + 2, 3);
+            }
+            if (tw > 0.78) {
+              setPx(sx - 3, sy, 2);
+              setPx(sx + 3, sy, 2);
+              setPx(sx, sy - 3, 2);
+              setPx(sx, sy + 3, 2);
+            }
+          } else if (st.size > 1.7) {
+            if (tw > 0.25) {
+              setPx(sx, sy, tw > 0.65 ? 5 : 4);
+              if (tw > 0.6) {
+                setPx(sx - 1, sy, 2);
+                setPx(sx + 1, sy, 2);
+                setPx(sx, sy - 1, 2);
+                setPx(sx, sy + 1, 2);
+              }
+            }
+          } else if (tw > 0.3) {
+            setPx(sx, sy, tw > 0.75 ? 4 : 3);
+          }
+        }
+
+        // 7. Occasional pixel-art shooting star / comet streaking diagonally across the upper sky
+        const cycle = 9.5;
+        const activeDur = 1.9;
+        const localT = t % cycle;
+        if (!reducedMotion && localT < activeDur) {
+          const cycleIdx = Math.floor(t / cycle);
+          const prog = localT / activeDur;
+          const dir = cycleIdx % 2 === 0 ? 1 : -1;
+          const startX = dir === 1 ? pw * 0.14 : pw * 0.86;
+          const endX = dir === 1 ? pw * 0.84 : pw * 0.16;
+          const startY = ph * (0.07 + ((cycleIdx * 13) % 7) * 0.025);
+          const endY = startY + ph * 0.28;
+
+          const hx = startX + (endX - startX) * prog;
+          const hy = startY + (endY - startY) * prog;
+          const vx = endX - startX;
+          const vy = endY - startY;
+          const vLen = Math.hypot(vx, vy) || 1;
+          const ux = vx / vLen;
+          const uy = vy / vLen;
+          const tailLen = Math.floor(Math.sin(prog * Math.PI) * 20);
+
+          for (let k = tailLen; k >= 0; k--) {
+            const tx = Math.round(hx - ux * k);
+            const ty = Math.round(hy - uy * k);
+            const frac = k / Math.max(1, tailLen);
+            const cIdx = frac < 0.18 ? 5 : frac < 0.45 ? 4 : frac < 0.75 ? 3 : 2;
+            setPx(tx, ty, cIdx);
+          }
+          setPx(Math.round(hx), Math.round(hy), 5);
+        }
+
+        ctx.putImageData(imgData, 0, 0);
+      }
+
+      function pixelLoop(now) {
+        if (!document.hidden && now - lastFrame >= 65) {
+          lastFrame = now;
+          renderPixelNebula(now * 0.001);
+        }
+        rafId = requestAnimationFrame(pixelLoop);
+      }
+
+      const hero = canvas.parentElement;
+      if (hero && !reducedMotion) {
+        hero.addEventListener('pointermove', function (e) {
+          const rect = hero.getBoundingClientRect();
+          targetX = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+          targetY = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+        });
+        hero.addEventListener('pointerleave', function () {
+          targetX = 0;
+          targetY = 0;
+        });
+      }
+
+      resizePixel();
+      window.addEventListener('resize', function () {
+        resizePixel();
+        if (reducedMotion) renderPixelNebula(0);
+      });
+
+      if (reducedMotion) {
+        renderPixelNebula(0);
+        window.addEventListener('ip-theme-change', function () {
+          renderPixelNebula(0);
+        });
+      } else {
+        rafId = requestAnimationFrame(pixelLoop);
+      }
+
+      return function stop() {
+        if (rafId) cancelAnimationFrame(rafId);
+      };
+    }
+
     function resize() {
       const rect = canvas.getBoundingClientRect();
       dpr = Math.min(window.devicePixelRatio || 1, 2);
