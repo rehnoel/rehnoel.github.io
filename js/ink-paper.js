@@ -40,6 +40,8 @@
         theme === 'ink' ? 'Cambiar a modo Paper' : 'Cambiar a modo Ink'
       );
     });
+
+    window.dispatchEvent(new Event('ip-theme-change'));
   }
 
   function toggleTheme() {
@@ -57,9 +59,14 @@
     let pointerY = 0;
     let targetX = 0;
     let targetY = 0;
+    let themeMix = getTheme() === 'ink' ? 1 : 0;
     let rafId = null;
     let lastFrame = 0;
     const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function lerpChannel(a, b, t) {
+      return Math.round(a + (b - a) * t);
+    }
 
     function resize() {
       const rect = canvas.getBoundingClientRect();
@@ -76,13 +83,29 @@
       pointerX += (targetX - pointerX) * 0.08;
       pointerY += (targetY - pointerY) * 0.08;
 
-      ctx.fillStyle = '#ECE9E2';
+      // Smoothly interpolate between Paper (0) and Ink (1) palette
+      const targetMix = getTheme() === 'ink' ? 1 : 0;
+      if (reducedMotion) {
+        themeMix = targetMix;
+      } else {
+        themeMix += (targetMix - themeMix) * 0.18;
+        if (Math.abs(targetMix - themeMix) < 0.005) themeMix = targetMix;
+      }
+
+      const bgR = lerpChannel(236, 24, themeMix);
+      const bgG = lerpChannel(233, 28, themeMix);
+      const bgB = lerpChannel(226, 29, themeMix);
+      const dotR = lerpChannel(37, 231, themeMix);
+      const dotG = lerpChannel(41, 229, themeMix);
+      const dotB = lerpChannel(40, 223, themeMix);
+
+      ctx.fillStyle = 'rgb(' + bgR + ',' + bgG + ',' + bgB + ')';
       ctx.fillRect(0, 0, w, h);
 
       const cx = w * 0.5 + pointerX * 14;
       const cy = h * 0.48 + pointerY * 8;
       const step = 4;
-      ctx.fillStyle = '#252928';
+      ctx.fillStyle = 'rgb(' + dotR + ',' + dotG + ',' + dotB + ')';
 
       // Precompute trig values per frame for smooth performance
       const rot1 = t * 0.28;
@@ -232,6 +255,9 @@
 
     if (reducedMotion) {
       renderFrame(0);
+      window.addEventListener('ip-theme-change', function () {
+        renderFrame(0);
+      });
     } else {
       rafId = requestAnimationFrame(loop);
     }
