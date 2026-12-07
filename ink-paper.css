@@ -93,6 +93,11 @@ p:last-child {
   min-height: 100vh;
   width: 100%;
   background-color: var(--surface);
+  transition: grid-template-columns 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.ip-rail-collapsed .ip-shell {
+  grid-template-columns: 62px minmax(0, 1fr);
 }
 
 /* Mobile Header (hidden on desktop) */
@@ -166,14 +171,108 @@ p:last-child {
   top: 0;
   height: 100vh;
   overflow-y: auto;
+  overflow-x: hidden;
   border-right: 1px solid var(--hairline);
-  padding: 24px 20px 18px;
+  padding: 20px 18px 18px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   background-color: var(--surface);
   transition: background-color 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-              border-color 0.42s ease;
+              border-color 0.42s ease,
+              padding 0.25s ease;
+}
+
+.ip-rail-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.ip-rail-btn:hover {
+  color: var(--ink-main);
+  background-color: var(--surface-subtle);
+  border-color: var(--hairline);
+}
+
+/* Collapsed icon-only sidebar rail (desktop) */
+html.ip-rail-collapsed .ip-sidebar {
+  padding: 20px 11px 18px;
+  align-items: center;
+}
+
+html.ip-rail-collapsed .ip-sidebar > div {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+html.ip-rail-collapsed .ip-brand-row {
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+html.ip-rail-collapsed .ip-brand span,
+html.ip-rail-collapsed .ip-bio,
+html.ip-rail-collapsed .ip-sidebar-cta,
+html.ip-rail-collapsed .ip-nav-toolbar,
+html.ip-rail-collapsed .ip-expand-btn,
+html.ip-rail-collapsed .ip-tree,
+html.ip-rail-collapsed .ip-socials,
+html.ip-rail-collapsed .ip-theme-label,
+html.ip-rail-collapsed .ip-nav-item span:not(.ip-glyph),
+html.ip-rail-collapsed .ip-nav-heading span:not(.ip-glyph) {
+  display: none !important;
+}
+
+html.ip-rail-collapsed .ip-nav {
+  width: 100%;
+  align-items: center;
+  gap: 6px;
+}
+
+html.ip-rail-collapsed .ip-nav-group {
+  margin-top: 0;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+html.ip-rail-collapsed .ip-nav-row {
+  width: 38px;
+  height: 38px;
+  justify-content: center;
+}
+
+html.ip-rail-collapsed .ip-nav-item,
+html.ip-rail-collapsed .ip-nav-heading {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  justify-content: center;
+}
+
+html.ip-rail-collapsed .ip-glyph {
+  font-size: 14px;
+  width: auto;
+}
+
+html.ip-rail-collapsed .ip-sidebar-footer {
+  width: 100%;
+  justify-content: center;
+  padding-top: 14px;
 }
 
 .ip-brand-row {
@@ -476,26 +575,76 @@ html[data-theme="paper"] .ip-hero-fade {
   flex: 1;
 }
 
+/* Full-viewport dynamic hero for Home (index.html) */
+.ip-main-home {
+  position: relative;
+  min-height: 100vh;
+}
+
+.ip-home-canvas-wrap {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  min-height: calc(100vh - 58px);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+  background-color: var(--hero-bg);
+}
+
+.ip-home-canvas-wrap canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ip-home-canvas-fade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(242, 240, 236, 0) 0%,
+    rgba(242, 240, 236, 0.12) 48%,
+    rgba(242, 240, 236, 0.86) 78%,
+    var(--surface) 100%
+  );
+  transition: background 0.42s ease;
+}
+
+html[data-theme="ink"] .ip-home-canvas-fade {
+  background: linear-gradient(
+    to bottom,
+    rgba(31, 36, 37, 0) 0%,
+    rgba(31, 36, 37, 0.16) 48%,
+    rgba(31, 36, 37, 0.86) 78%,
+    var(--surface) 100%
+  );
+}
+
 .ip-home-stage {
-  padding: 28px 56px 72px;
-  max-width: 720px;
+  position: relative;
+  z-index: 2;
+  padding: 40px 56px 44px;
+  max-width: 780px;
   width: 100%;
   margin: 0 auto;
-  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  justify-content: center;
 }
 
 .ip-home-avatar-wrap {
-  width: 132px;
-  height: 132px;
+  width: 124px;
+  height: 124px;
   border-radius: 999px;
   overflow: hidden;
   border: 1px solid var(--hairline-strong);
   background-color: var(--surface-subtle);
-  margin-bottom: 24px;
+  margin-bottom: 18px;
 }
 
 .ip-home-avatar {
@@ -971,8 +1120,15 @@ html[data-theme="paper"] .ip-hero-fade {
   .ip-mobile-bar {
     display: flex;
   }
-  .ip-shell {
+  .ip-rail-btn {
+    display: none;
+  }
+  .ip-shell,
+  html.ip-rail-collapsed .ip-shell {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .ip-home-canvas-wrap {
+    min-height: calc(100vh - 108px);
   }
   .ip-sidebar {
     position: fixed;

@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>CV &amp; Portafolio | Leonardo Nicolás Hernández</title>
   <script>
-    (function(){try{var t=localStorage.getItem('ip-theme');if(t==='paper'||t==='ink'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();
+    (function(){try{var t=localStorage.getItem('ip-theme');if(t==='paper'||t==='ink'){document.documentElement.setAttribute('data-theme',t);}if(localStorage.getItem('ip-rail')==='collapsed'){document.documentElement.classList.add('ip-rail-collapsed');}}catch(e){}})();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="ink-paper.css?v=5">
+  <link rel="stylesheet" href="ink-paper.css?v=6">
 </head>
 <body>
   <!-- Mobile Bar -->
@@ -44,7 +44,7 @@
     <aside id="ip-sidebar" class="ip-sidebar">
       <div>
         <div class="ip-brand-row">
-          <a href="index.html" class="ip-brand">
+          <a href="index.html" class="ip-brand" title="Leonardo Nicolás">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 2"/>
               <ellipse cx="12" cy="12" rx="10" ry="3.8" transform="rotate(-24 12 12)" stroke="currentColor" stroke-width="1.25"/>
@@ -52,10 +52,16 @@
             </svg>
             <span>LEONARDO NICOLÁS</span>
           </a>
+          <button type="button" id="ip-rail-toggle" class="ip-rail-btn" title="Contraer a solo íconos" aria-label="Contraer o expandir barra lateral">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+              <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+              <line x1="9" y1="4" x2="9" y2="20"></line>
+            </svg>
+          </button>
         </div>
 
         <p class="ip-bio">
-          Ingeniero Eléctrico Electrónico. Hardware, BioMEMS y herramientas interactivas de mediación científica.
+          Ingeniero Eléctrico Electrónico. MEMS (RF MEMS), sensores y transductores, exploración espacial, astrobiología y mediación científica.
         </p>
 
         <div class="ip-sidebar-cta">
@@ -71,14 +77,14 @@
         </div>
 
         <nav class="ip-nav" aria-label="Navegación principal">
-          <a href="index.html" class="ip-nav-item">
+          <a href="index.html" class="ip-nav-item" title="Inicio">
             <span class="ip-glyph">⌂</span>
             <span>Inicio</span>
           </a>
 
           <div class="ip-nav-group is-open" data-group="cv">
             <div class="ip-nav-row active">
-              <a href="cv.html" class="ip-nav-heading active">
+              <a href="cv.html" class="ip-nav-heading active" title="CV / Portafolio">
                 <span class="ip-glyph">◩</span>
                 <span class="ip-truncate">CV / Portafolio</span>
               </a>
@@ -99,7 +105,7 @@
 
           <div class="ip-nav-group" data-group="museo">
             <div class="ip-nav-row">
-              <a href="museo.html" class="ip-nav-heading">
+              <a href="museo.html" class="ip-nav-heading" title="Museo">
                 <span class="ip-glyph">◫</span>
                 <span class="ip-truncate">Museo</span>
               </a>
@@ -119,7 +125,7 @@
 
           <div class="ip-nav-group" data-group="blog">
             <div class="ip-nav-row">
-              <a href="blog.html" class="ip-nav-heading">
+              <a href="blog.html" class="ip-nav-heading" title="Blog">
                 <span class="ip-glyph">▤</span>
                 <span class="ip-truncate">Blog</span>
               </a>
@@ -172,7 +178,7 @@
         <h1 class="ip-title">Leonardo Nicolás Hernández</h1>
 
         <p class="ip-lead">
-          Graduado en Ingeniería Eléctrica y Electrónica con sólida base en investigación científica y experiencia industrial práctica en diseño de productos e ingeniería de mantenimiento. Interesado en instrumentación, desarrollo de sensores y microelectrónica aplicada.
+          Ingeniero Eléctrico y Electrónico con base en investigación científica, experiencia industrial en diseño de productos y mediación en museos de ciencia. Tesis enfocada en <strong>RF MEMS</strong>, con especial interés en diseño de sensores y transductores, exploración espacial y astrobiología.
         </p>
 
         <div class="ip-actions">
@@ -192,26 +198,38 @@
             <div class="ip-meta-value">B.S. Ing. Eléctrica y Electrónica</div>
           </div>
           <div class="ip-meta-cell">
-            <div class="ip-meta-label">Universidad</div>
-            <div class="ip-meta-value">UNAM (2019–2026)</div>
+            <div class="ip-meta-label">Tesis</div>
+            <div class="ip-meta-value">RF MEMS (UNAM)</div>
           </div>
           <div class="ip-meta-cell">
-            <div class="ip-meta-label">Especialidad</div>
-            <div class="ip-meta-value">Electrónica &amp; BioMEMS</div>
+            <div class="ip-meta-label">Rol actual</div>
+            <div class="ip-meta-value">Becario · Universum UNAM</div>
           </div>
           <div class="ip-meta-cell">
-            <div class="ip-meta-label">Estado</div>
-            <div class="ip-meta-value">100% créditos</div>
+            <div class="ip-meta-label">Intereses</div>
+            <div class="ip-meta-value">Sensores, Espacio, Astrobiología</div>
           </div>
         </div>
 
         <section class="ip-section" id="experiencia">
           <div class="ip-section-header">
             <h2 class="ip-section-title">Experiencia Profesional</h2>
-            <span class="ip-section-count">02 ROLES</span>
+            <span class="ip-section-count">03 ROLES</span>
           </div>
 
           <div class="ip-list">
+            <article class="ip-entry">
+              <div class="ip-entry-top">
+                <h3 class="ip-entry-title">Becario — Mediación Científica</h3>
+                <span class="ip-entry-date">2026 – Actualidad</span>
+              </div>
+              <div class="ip-entry-sub">Universum, Museo de las Ciencias (UNAM)</div>
+              <ul class="ip-entry-list">
+                <li>Mediación científica y atención a visitantes en salas y actividades de divulgación de astronomía y física.</li>
+                <li>Desarrollo de herramientas visuales y simulaciones interactivas en web como apoyo para explicaciones museográficas.</li>
+              </ul>
+            </article>
+
             <article class="ip-entry">
               <div class="ip-entry-top">
                 <h3 class="ip-entry-title">Design Intern</h3>
@@ -229,7 +247,7 @@
 
             <article class="ip-entry">
               <div class="ip-entry-top">
-                <h3 class="ip-entry-title">BioMEMS Research Intern</h3>
+                <h3 class="ip-entry-title">MEMS / BioMEMS Research Intern</h3>
                 <span class="ip-entry-date">May – Nov 2024</span>
               </div>
               <div class="ip-entry-sub">Instituto de Ingeniería, UNAM</div>
@@ -256,7 +274,7 @@
               </div>
               <div class="ip-entry-sub">Universidad Nacional Autónoma de México (UNAM)</div>
               <ul class="ip-entry-list">
-                <li><strong>Estado:</strong> 100% de los créditos completados (Título en trámite).</li>
+                <li><strong>Estado:</strong> 100% de los créditos completados (Tesis en curso sobre <strong>RF MEMS</strong>).</li>
                 <li><strong>Especialidad:</strong> Electrónica.</li>
                 <li><strong>Cursos relevantes:</strong> Tecnología MEMS, Sistemas Embebidos, Física de Semiconductores, Diseño Digital, Circuitos Integrados Analógicos, Instrumentación de Radiofrecuencia (RF).</li>
               </ul>
@@ -375,7 +393,7 @@
             <h2 class="ip-section-title">Contacto</h2>
           </div>
           <p class="ip-entry-body">
-            Puedes ver más de mis repositorios en mi <a class="ip-inline-link" href="https://github.com/rehnoel" target="_blank" rel="noopener noreferrer">GitHub</a> o contactarme a través de <a class="ip-inline-link" href="https://www.linkedin.com/in/rehnoel/" target="_blank" rel="noopener noreferrer">LinkedIn</a>. Siempre abierto a charlar sobre electrónica espacial, microfluídica o diseño de hardware.
+            Puedes ver más de mis repositorios en mi <a class="ip-inline-link" href="https://github.com/rehnoel" target="_blank" rel="noopener noreferrer">GitHub</a> o contactarme a través de <a class="ip-inline-link" href="https://www.linkedin.com/in/rehnoel/" target="_blank" rel="noopener noreferrer">LinkedIn</a>. Siempre abierto a charlar sobre RF MEMS, diseño de sensores y transductores, exploración espacial o astrobiología.
           </p>
         </section>
       </div>
@@ -387,6 +405,6 @@
     </main>
   </div>
 
-  <script src="js/ink-paper.js?v=5"></script>
+  <script src="js/ink-paper.js?v=6"></script>
 </body>
 </html>

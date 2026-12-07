@@ -102,9 +102,12 @@
       ctx.fillStyle = 'rgb(' + bgR + ',' + bgG + ',' + bgB + ')';
       ctx.fillRect(0, 0, w, h);
 
-      const cx = w * 0.5 + pointerX * 14;
-      const cy = h * 0.48 + pointerY * 8;
-      const step = 4;
+      // Scale orbital animation generously when occupying full Home viewport
+      const isFullOrbital = kind === 'orbital' && h > 340;
+      const scale = isFullOrbital ? Math.min(w, h) / 300 : 1;
+      const cx = w * 0.5 + pointerX * (isFullOrbital ? 22 : 14);
+      const cy = h * (isFullOrbital ? 0.36 : 0.48) + pointerY * (isFullOrbital ? 14 : 8);
+      const step = isFullOrbital ? 5 : 4;
       ctx.fillStyle = 'rgb(' + dotR + ',' + dotG + ',' + dotB + ')';
 
       // Precompute trig values per frame for smooth performance
@@ -117,14 +120,14 @@
 
       // Orbiting satellite coordinates for 'orbital'
       const sat1Angle = t * 0.72;
-      const sat1LocalX = Math.cos(sat1Angle) * 130;
-      const sat1LocalY = Math.sin(sat1Angle) * 46;
+      const sat1LocalX = Math.cos(sat1Angle) * 130 * scale;
+      const sat1LocalY = Math.sin(sat1Angle) * 46 * scale;
       const sat1X = sat1LocalX * c1 - sat1LocalY * s1;
       const sat1Y = sat1LocalX * s1 + sat1LocalY * c1;
 
       const sat2Angle = -t * 0.55 + 2.1;
-      const sat2LocalX = Math.cos(sat2Angle) * 116;
-      const sat2LocalY = Math.sin(sat2Angle) * 44;
+      const sat2LocalX = Math.cos(sat2Angle) * 116 * scale;
+      const sat2LocalY = Math.sin(sat2Angle) * 44 * scale;
       const sat2X = sat2LocalX * c2 - sat2LocalY * s2;
       const sat2Y = sat2LocalX * s2 + sat2LocalY * c2;
 
@@ -191,21 +194,21 @@
           } else {
             // 'orbital' (Inicio): animated rotating orbits + satellites + gentle breathing core
             const r = Math.hypot(dx, dy);
-            const coreR = 19 + Math.sin(t * 1.6) * 1.4;
+            const coreR = (19 + Math.sin(t * 1.6) * 1.4) * scale;
             const core = r < coreR ? 0.86 : 0;
 
             const rx1 = dx * c1 + dy * s1;
             const ry1 = -dx * s1 + dy * c1;
-            const orb1 = Math.exp(-Math.pow((Math.hypot(rx1 * 0.52, ry1 * 1.46) - 68) / 4.2, 2)) * 0.72;
+            const orb1 = Math.exp(-Math.pow((Math.hypot(rx1 * 0.52, ry1 * 1.46) - 68 * scale) / (4.4 * scale), 2)) * 0.72;
 
             const rx2 = dx * c2 + dy * s2;
             const ry2 = -dx * s2 + dy * c2;
-            const orb2 = Math.exp(-Math.pow((Math.hypot(rx2 * 0.56, ry2 * 1.42) - 65) / 4.2, 2)) * 0.58;
+            const orb2 = Math.exp(-Math.pow((Math.hypot(rx2 * 0.56, ry2 * 1.42) - 65 * scale) / (4.4 * scale), 2)) * 0.58;
 
-            const outer = Math.exp(-Math.pow((r - 84) / 3.5, 2)) * 0.3;
-            const sat1 = Math.hypot(dx - sat1X, dy - sat1Y) < 7.5 ? 0.88 : 0;
-            const sat2 = Math.hypot(dx - sat2X, dy - sat2Y) < 6 ? 0.78 : 0;
-            const halo = Math.exp(-(r * r) / 4800) * 0.22;
+            const outer = Math.exp(-Math.pow((r - 86 * scale) / (3.8 * scale), 2)) * 0.3;
+            const sat1 = Math.hypot(dx - sat1X, dy - sat1Y) < 7.5 * scale ? 0.88 : 0;
+            const sat2 = Math.hypot(dx - sat2X, dy - sat2Y) < 6 * scale ? 0.78 : 0;
+            const halo = Math.exp(-(r * r) / (4800 * scale * scale)) * 0.22;
             density = Math.max(core, orb1, orb2, outer, sat1, sat2) + halo;
           }
 
@@ -338,6 +341,28 @@
         updateToggleAllLabel();
       });
       updateToggleAllLabel();
+    }
+
+    // Desktop sidebar rail collapse/expand (icon-only mode)
+    const railBtn = document.getElementById('ip-rail-toggle');
+    if (railBtn) {
+      function updateRailAria() {
+        const collapsed = document.documentElement.classList.contains('ip-rail-collapsed');
+        railBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+        railBtn.setAttribute('title', collapsed ? 'Expandir barra lateral' : 'Contraer a solo íconos');
+      }
+      updateRailAria();
+      railBtn.addEventListener('click', function () {
+        const collapsed = document.documentElement.classList.toggle('ip-rail-collapsed');
+        try {
+          localStorage.setItem('ip-rail', collapsed ? 'collapsed' : 'expanded');
+        } catch (_) {}
+        updateRailAria();
+        // Resize hero canvas smoothly after grid column transition
+        setTimeout(function () {
+          window.dispatchEvent(new Event('resize'));
+        }, 300);
+      });
     }
 
     // Start dynamic halftone animation
