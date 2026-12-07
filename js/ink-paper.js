@@ -64,6 +64,68 @@
     let lastFrame = 0;
     const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+    // Smooth value noise + fBM for sculpted Eagle Nebula (M16 Pillars of Creation)
+    function hash2(ix, iy) {
+      const n = Math.sin(ix * 127.1 + iy * 311.7) * 43758.5453123;
+      return n - Math.floor(n);
+    }
+
+    function vnoise(x, y) {
+      const ix = Math.floor(x);
+      const iy = Math.floor(y);
+      const fx = x - ix;
+      const fy = y - iy;
+      const ux = fx * fx * (3 - 2 * fx);
+      const uy = fy * fy * (3 - 2 * fy);
+      const a = hash2(ix, iy);
+      const b = hash2(ix + 1, iy);
+      const c = hash2(ix, iy + 1);
+      const d = hash2(ix + 1, iy + 1);
+      return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+    }
+
+    function fbm(x, y) {
+      let v = 0;
+      let amp = 0.52;
+      let freq = 1;
+      for (let o = 0; o < 4; o++) {
+        v += amp * vnoise(x * freq, y * freq);
+        freq *= 2.05;
+        amp *= 0.5;
+      }
+      return v;
+    }
+
+    // Distance from point (px, py) to segment (ax, ay)-(bx, by), returning [dist, tParam]
+    function pillarField(px, py, ax, ay, bx, by, rBase, rTip, noiseVal, wispVal) {
+      const vx = bx - ax;
+      const vy = by - ay;
+      const l2 = vx * vx + vy * vy || 1;
+      let u = ((px - ax) * vx + (py - ay) * vy) / l2;
+      const clampedU = Math.max(0, Math.min(1, u));
+      const qx = ax + vx * clampedU;
+      const qy = ay + vy * clampedU;
+      const d = Math.hypot(px - qx, py - qy);
+
+      // Taper from base to tip + slight bulbous head (EGGs) near u = 0.92
+      const headBulge = Math.exp(-Math.pow((clampedU - 0.91) / 0.14, 2)) * (rTip * 0.42);
+      const rad = rBase + (rTip - rBase) * Math.pow(clampedU, 0.85) + headBulge;
+
+      // Sculpt billowing cloud edge with fBM
+      const sculptedRad = rad * (0.68 + noiseVal * 0.68);
+      const core = Math.max(0, 1 - d / Math.max(0.01, sculptedRad));
+
+      // Ionized glowing rim & upward photoevaporation wisps near the crest
+      const rimDist = Math.abs(d - sculptedRad * 0.92);
+      const rim = Math.exp(-(rimDist * rimDist) / (rad * rad * 0.12)) * (0.35 + clampedU * 0.45);
+      const steam = u > 0.72 && u < 1.32
+        ? Math.exp(-Math.pow(d / (rad * 1.45), 2)) * Math.exp(-Math.pow((u - 1.04) / 0.24, 2)) * wispVal * 0.58
+        : 0;
+
+      // Dense inner dust core + sculpted edge + wispy evaporation
+      return Math.min(1, Math.pow(core, 0.62) * 0.92 + rim * 0.42 + steam);
+    }
+
     // Deterministic starfield for 'nebula-sky'
     const stars = [];
     for (let i = 0; i < 72; i++) {
@@ -126,7 +188,7 @@
       const scale = isFullSky ? Math.min(w, h) / 300 : 1;
       const cx = w * 0.5 + pointerX * (isFullSky ? 24 : 14);
       const cy = h * (isFullSky ? 0.38 : 0.48) + pointerY * (isFullSky ? 14 : 8);
-      const step = isFullSky ? 5 : 4;
+      const step = kind === 'nebula-sky' ? 4 : (isFullSky ? 5 : 4);
       ctx.fillStyle = 'rgb(' + dotR + ',' + dotG + ',' + dotB + ')';
 
       // Precompute trig values per frame for smooth performance
@@ -160,21 +222,34 @@
           let density = 0;
 
           if (kind === 'nebula-sky') {
-            // Cinematic drifting halftone nebula band + glowing gas pockets
-            const nx = dx / (w * 0.34);
-            const ny = dy / (h * 0.32);
-            // Gentle diagonal cosmic veil
-            const diag = ny * 0.85 + nx * 0.34 + 0.18 * Math.sin(nx * 1.9 + t * 0.18);
-            const band = Math.exp(-(diag * diag) * 1.65);
-            // Turbulent multi-harmonic nebula filaments
-            const w1 = Math.sin(nx * 2.4 + t * 0.16 + Math.cos(ny * 2.1 - t * 0.12));
-            const w2 = Math.cos(nx * 3.8 - ny * 2.7 - t * 0.21);
-            const w3 = Math.sin((nx + ny) * 4.5 + t * 0.11);
-            const cloud = 0.5 + 0.28 * w1 + 0.16 * w2 + 0.08 * w3;
-            // Bright star-forming core pockets
-            const cA = Math.exp(-(Math.pow(nx + 0.52, 2) + Math.pow(ny + 0.14, 2)) * 2.6) * 0.42;
-            const cB = Math.exp(-(Math.pow(nx - 0.58, 2) + Math.pow(ny - 0.18, 2)) * 2.9) * 0.36;
-            density = band * cloud * 0.86 + cA + cB;
+            // Eagle Nebula (M16 — Pillars of Creation) in normalized screen coords
+            const px = (x - pointerX * 16) / w;
+            const py = (y - pointerY * 10) / h;
+
+            // Slow cosmic drift for cloud texture & upward photoevaporation wisps
+            const nCloud = fbm(px * 6.8 + t * 0.035, py * 6.8 + t * 0.045);
+            const nFine = fbm(px * 13.5 - t * 0.05, py * 13.5 + t * 0.08);
+            const nWisp = fbm(px * 9.5 + 4.2, py * 10.5 + t * 0.16);
+
+            // Three iconic diagonal Pillars rising from lower-left toward upper-right
+            const p1 = pillarField(px, py, 0.29, 1.02, 0.44, 0.14, 0.105, 0.042, nCloud, nWisp);
+            const p2 = pillarField(px, py, 0.47, 1.04, 0.59, 0.28, 0.088, 0.035, nCloud * 0.8 + nFine * 0.2, nWisp);
+            const p3 = pillarField(px, py, 0.64, 1.05, 0.74, 0.46, 0.078, 0.028, nFine * 0.65 + nCloud * 0.35, nWisp);
+
+            // Broad dust base connecting the three pillars at the bottom
+            const baseDust = py > 0.58
+              ? Math.exp(-Math.pow((px - 0.52) / 0.36, 2)) * Math.pow((py - 0.58) / 0.42, 1.35) * (0.45 + nCloud * 0.55) * 0.72
+              : 0;
+
+            // Faint background ionized nebula veil behind the pillars
+            const bgVeil = Math.exp(-Math.pow((px - 0.54) / 0.48, 2)) *
+              Math.exp(-Math.pow((py - 0.42) / 0.42, 2)) *
+              Math.max(0, nCloud - 0.38) * 0.46;
+
+            // Carve subtle dark-dust contrast ridges inside the pillars
+            const pillars = Math.max(p1, p2, p3, baseDust);
+            const ridge = pillars > 0.15 ? (0.76 + nFine * 0.42) : 1;
+            density = Math.min(0.98, pillars * ridge + bgVeil);
           } else if (kind === 'agujero3d') {
             const r = Math.hypot(dx, dy);
             const coreR = Math.min(w, h) * 0.165;
