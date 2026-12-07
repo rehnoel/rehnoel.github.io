@@ -1,8 +1,9 @@
 /* ==========================================================================
    Ink & Paper Shared Behavior:
    - Persistent Paper / Ink theme toggle (localStorage)
+   - Expandable / collapsible sidebar tree groups
    - Mobile sidebar drawer
-   - Procedural 4x4 Bayer Halftone / Dithered Hero Canvas
+   - Dynamic Animated 4x4 Bayer Halftone Hero Canvas
    ========================================================================== */
 
 (function () {
@@ -45,140 +46,202 @@
     applyTheme(getTheme() === 'ink' ? 'paper' : 'ink');
   }
 
-  function drawHalftone(canvas, kind) {
-    if (!canvas) return;
+  function createHalftoneAnimator(canvas, kind) {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const rect = canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = Math.max(320, Math.floor(rect.width));
-    const h = Math.max(190, Math.floor(rect.height));
-    canvas.width = w * dpr;
-    canvas.height = h * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    let w = 600;
+    let h = 240;
+    let dpr = 1;
+    let pointerX = 0;
+    let pointerY = 0;
+    let targetX = 0;
+    let targetY = 0;
+    let rafId = null;
+    let lastFrame = 0;
+    const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // Always render charcoal halftone ink on archival warm paper (SANROK signature)
-    ctx.fillStyle = '#ECE9E2';
-    ctx.fillRect(0, 0, w, h);
+    function resize() {
+      const rect = canvas.getBoundingClientRect();
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = Math.max(320, Math.floor(rect.width));
+      h = Math.max(190, Math.floor(rect.height));
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
 
-    const cx = w * 0.5;
-    const cy = h * 0.48;
-    const step = 4;
-    ctx.fillStyle = '#252928';
+    function renderFrame(t) {
+      // Smooth pointer easing for subtle parallax
+      pointerX += (targetX - pointerX) * 0.08;
+      pointerY += (targetY - pointerY) * 0.08;
 
-    for (let y = 8; y < h - 8; y += step) {
-      for (let x = 8; x < w - 8; x += step) {
-        const dx = x - cx;
-        const dy = y - cy;
-        let density = 0;
+      ctx.fillStyle = '#ECE9E2';
+      ctx.fillRect(0, 0, w, h);
 
-        if (kind === 'agujero3d') {
-          const r = Math.hypot(dx, dy);
-          const coreR = Math.min(w, h) * 0.165;
-          if (r < coreR * 0.9) {
-            density = 0.94;
-          } else {
-            const ringDist = Math.abs(r - coreR * 1.12);
-            const photonRing = Math.exp(-(ringDist * ringDist) / 140) * 0.78;
-            const diskR = Math.hypot(dx * 0.46, dy * 3.8);
-            const diskBand = Math.exp(-Math.pow((diskR - coreR * 1.55) / 22, 2)) * 0.74;
-            const arcR = Math.hypot(dx * 0.88, (dy + coreR * 0.22) * 1.15);
-            const arc = Math.exp(-Math.pow((arcR - coreR * 1.38) / 16, 2)) * 0.55;
-            const halo = Math.exp(-(r * r) / (coreR * coreR * 9.5)) * 0.17;
-            density = Math.max(photonRing, diskBand, arc) + halo;
-          }
-        } else if (kind === 'estrellas') {
-          const stars = [
-            { ox: -145, oy: 14, r: 12 },
-            { ox: -88, oy: 9, r: 22 },
-            { ox: -12, oy: 2, r: 39 },
-            { ox: 108, oy: -4, r: 68 }
-          ];
-          for (let i = 0; i < stars.length; i++) {
-            const s = stars[i];
-            const d = Math.hypot(dx - s.ox, dy - s.oy);
-            if (d < s.r) {
-              const nx = (dx - s.ox) / s.r;
-              const ny = (dy - s.oy) / s.r;
-              const shade = Math.max(0, 1 - (nx * 0.55 + ny * 0.55 + 0.65));
-              density = Math.max(density, 0.22 + shade * 0.72);
+      const cx = w * 0.5 + pointerX * 14;
+      const cy = h * 0.48 + pointerY * 8;
+      const step = 4;
+      ctx.fillStyle = '#252928';
+
+      // Precompute trig values per frame for smooth performance
+      const rot1 = t * 0.28;
+      const c1 = Math.cos(rot1);
+      const s1 = Math.sin(rot1);
+      const rot2 = -t * 0.21 + 0.65;
+      const c2 = Math.cos(rot2);
+      const s2 = Math.sin(rot2);
+
+      // Orbiting satellite coordinates for 'orbital'
+      const sat1Angle = t * 0.72;
+      const sat1LocalX = Math.cos(sat1Angle) * 130;
+      const sat1LocalY = Math.sin(sat1Angle) * 46;
+      const sat1X = sat1LocalX * c1 - sat1LocalY * s1;
+      const sat1Y = sat1LocalX * s1 + sat1LocalY * c1;
+
+      const sat2Angle = -t * 0.55 + 2.1;
+      const sat2LocalX = Math.cos(sat2Angle) * 116;
+      const sat2LocalY = Math.sin(sat2Angle) * 44;
+      const sat2X = sat2LocalX * c2 - sat2LocalY * s2;
+      const sat2Y = sat2LocalX * s2 + sat2LocalY * c2;
+
+      const pulseRadius = ((t * 46) % 120) + 32;
+
+      for (let y = 8; y < h - 8; y += step) {
+        const gy = (y / step) & 3;
+        for (let x = 8; x < w - 8; x += step) {
+          const dx = x - cx;
+          const dy = y - cy;
+          let density = 0;
+
+          if (kind === 'agujero3d') {
+            const r = Math.hypot(dx, dy);
+            const coreR = Math.min(w, h) * 0.165;
+            if (r < coreR * 0.9) {
+              density = 0.94;
             } else {
-              density = Math.max(density, Math.exp(-Math.pow((d - s.r) / 14, 2)) * 0.16);
+              const angle = Math.atan2(dy, dx);
+              const swirl = Math.sin(angle * 3 - t * 1.45) * 0.14 + Math.cos(angle * 2 + t * 0.9) * 0.08;
+              const doppler = 0.88 + 0.22 * Math.cos(angle - 0.35 + Math.sin(t * 0.4) * 0.15);
+              const ringDist = Math.abs(r - coreR * (1.12 + Math.sin(t * 1.1 + angle * 2) * 0.02));
+              const photonRing = Math.exp(-(ringDist * ringDist) / 145) * 0.78 * doppler;
+              const diskR = Math.hypot(dx * 0.46, dy * 3.7);
+              const diskBand = Math.exp(-Math.pow((diskR - coreR * 1.55) / 22, 2)) * (0.68 + swirl) * doppler;
+              const arcR = Math.hypot(dx * 0.88, (dy + coreR * 0.22) * 1.15);
+              const arc = Math.exp(-Math.pow((arcR - coreR * 1.38) / 16, 2)) * (0.52 + swirl * 0.5);
+              const halo = Math.exp(-(r * r) / (coreR * coreR * 9.5)) * 0.17;
+              density = Math.max(photonRing, diskBand, arc) + halo;
             }
+          } else if (kind === 'waveform') {
+            const period = 112;
+            const phase = dx - t * 44;
+            const waveY = -Math.abs(Math.sin((phase / period) * Math.PI)) * 54 + 26;
+            const waveY2 = Math.sin((phase / period) * Math.PI) * 54 + 26;
+            const dRect = Math.abs(dy - waveY);
+            const dSine = Math.abs(dy - waveY2);
+            const mainCurve = Math.exp(-(dRect * dRect) / 28) * 0.88;
+            const ghostCurve = Math.exp(-(dSine * dSine) / 14) * 0.26;
+            const fillUnder = dy > waveY && dy < 26 ? 0.16 : 0;
+            const gridH = Math.abs(dy - 26) < 1.5 && Math.abs(dx) < 220 ? 0.42 : 0;
+            const gridV = Math.abs((dx + 220) % 55) < 1.5 && Math.abs(dy) < 76 ? 0.15 : 0;
+            density = Math.max(mainCurve, ghostCurve, fillUnder, gridH, gridV);
+          } else if (kind === 'circuit') {
+            const adx = Math.abs(dx);
+            const ady = Math.abs(dy);
+            const die = adx < 36 && ady < 36 ? 0.78 : 0;
+            const innerPulse = 0.22 + 0.12 * Math.sin(t * 2.2);
+            const innerDie = adx < 22 && ady < 22 ? innerPulse : 0;
+            const frame = Math.abs(Math.max(adx, ady) - 56) < 3 ? 0.52 : 0;
+            const onTraceH = ady < 32 && Math.abs(ady % 10) < 2 && adx > 36 && adx < 152;
+            const onTraceV = adx < 32 && Math.abs(adx % 10) < 2 && ady > 36 && ady < 94;
+            let traceVal = 0;
+            if (onTraceH) {
+              const pulseH = Math.exp(-Math.pow((adx - pulseRadius) / 14, 2)) * 0.4;
+              traceVal = 0.48 + pulseH;
+            }
+            if (onTraceV) {
+              const pulseV = Math.exp(-Math.pow((ady - (pulseRadius * 0.65)) / 12, 2)) * 0.4;
+              traceVal = Math.max(traceVal, 0.48 + pulseV);
+            }
+            const pads = (Math.abs(adx - 152) < 4 && ady < 34) || (Math.abs(ady - 94) < 4 && adx < 34) ? 0.72 : 0;
+            density = Math.max(innerDie || die, frame, traceVal, pads);
+          } else {
+            // 'orbital' (Inicio): animated rotating orbits + satellites + gentle breathing core
+            const r = Math.hypot(dx, dy);
+            const coreR = 19 + Math.sin(t * 1.6) * 1.4;
+            const core = r < coreR ? 0.86 : 0;
+
+            const rx1 = dx * c1 + dy * s1;
+            const ry1 = -dx * s1 + dy * c1;
+            const orb1 = Math.exp(-Math.pow((Math.hypot(rx1 * 0.52, ry1 * 1.46) - 68) / 4.2, 2)) * 0.72;
+
+            const rx2 = dx * c2 + dy * s2;
+            const ry2 = -dx * s2 + dy * c2;
+            const orb2 = Math.exp(-Math.pow((Math.hypot(rx2 * 0.56, ry2 * 1.42) - 65) / 4.2, 2)) * 0.58;
+
+            const outer = Math.exp(-Math.pow((r - 84) / 3.5, 2)) * 0.3;
+            const sat1 = Math.hypot(dx - sat1X, dy - sat1Y) < 7.5 ? 0.88 : 0;
+            const sat2 = Math.hypot(dx - sat2X, dy - sat2Y) < 6 ? 0.78 : 0;
+            const halo = Math.exp(-(r * r) / 4800) * 0.22;
+            density = Math.max(core, orb1, orb2, outer, sat1, sat2) + halo;
           }
-        } else if (kind === 'anatomia') {
-          const r = Math.hypot(dx, dy);
-          const r1 = 26, r2 = 54, r3 = 82;
-          if (r < r1) density = 0.92;
-          const ergoR = Math.hypot(dx * 0.78, dy * 1.08);
-          const ringErgo = Math.exp(-Math.pow((ergoR - r2) / 5.5, 2)) * 0.75;
-          const ringPhoton = Math.exp(-Math.pow((r - r3) / 4.5, 2)) * 0.55;
-          const axisH = Math.abs(dy) < 2 && Math.abs(dx) < 135 ? 0.45 : 0;
-          const axisV = Math.abs(dx) < 2 && Math.abs(dy) < 96 ? 0.45 : 0;
-          const fillErgo = ergoR < r2 && r > r1 ? 0.22 : 0;
-          density = Math.max(density, ringErgo, ringPhoton, axisH, axisV, fillErgo);
-        } else if (kind === 'nebulosa') {
-          const angle = Math.atan2(dy, dx);
-          const r = Math.hypot(dx * 0.82, dy * 1.05);
-          const wave = Math.sin(angle * 7) * 5 + Math.cos(angle * 3) * 6;
-          const outer = Math.exp(-Math.pow((r - (76 + wave)) / 20, 2)) * 0.76;
-          const inner = Math.exp(-Math.pow((r - (42 - wave * 0.5)) / 12, 2)) * 0.48;
-          const core = Math.exp(-(r * r) / 90) * 0.85;
-          density = Math.max(outer, inner, core);
-        } else if (kind === 'waveform') {
-          // Blog: rectified harmonic wave + oscilloscope grid
-          const period = 110;
-          const waveY = -Math.abs(Math.sin((dx / period) * Math.PI)) * 54 + 26;
-          const waveY2 = Math.sin((dx / period) * Math.PI) * 54 + 26;
-          const dRect = Math.abs(dy - waveY);
-          const dSine = Math.abs(dy - waveY2);
-          const mainCurve = Math.exp(-(dRect * dRect) / 28) * 0.86;
-          const ghostCurve = Math.exp(-(dSine * dSine) / 14) * 0.28;
-          const fillUnder = dy > waveY && dy < 26 ? 0.16 : 0;
-          const gridH = Math.abs(dy - 26) < 1.5 && Math.abs(dx) < 210 ? 0.42 : 0;
-          const gridV = Math.abs((dx + 220) % 55) < 1.5 && Math.abs(dy) < 76 ? 0.16 : 0;
-          density = Math.max(mainCurve, ghostCurve, fillUnder, gridH, gridV);
-        } else if (kind === 'circuit') {
-          // CV: microelectronics / BioMEMS die + radial traces
-          const adx = Math.abs(dx);
-          const ady = Math.abs(dy);
-          const die = adx < 36 && ady < 36 ? 0.78 : 0;
-          const innerDie = adx < 22 && ady < 22 ? 0.24 : 0;
-          const frame = Math.abs(Math.max(adx, ady) - 56) < 3 ? 0.52 : 0;
-          const tracesH = ady < 32 && Math.abs(ady % 10) < 2 && adx > 36 && adx < 145 ? 0.56 : 0;
-          const tracesV = adx < 32 && Math.abs(adx % 10) < 2 && ady > 36 && ady < 92 ? 0.56 : 0;
-          const pads = (Math.abs(adx - 145) < 4 && ady < 34) || (Math.abs(ady - 92) < 4 && adx < 34) ? 0.7 : 0;
-          density = Math.max(innerDie || die, frame, tracesH, tracesV, pads);
-        } else {
-          // Home ('orbital'): orbital rings + planetary nodes + BioMEMS micro-lattice
-          const r = Math.hypot(dx, dy);
-          const core = r < 20 ? 0.86 : 0;
-          const orb1 = Math.exp(-Math.pow((Math.hypot(dx * 0.52, dy * 1.45) - 68) / 4.2, 2)) * 0.72;
-          const rotX = dx * 0.82 - dy * 0.57;
-          const rotY = dx * 0.57 + dy * 0.82;
-          const orb2 = Math.exp(-Math.pow((Math.hypot(rotX * 0.56, rotY * 1.4) - 66) / 4.2, 2)) * 0.58;
-          const outer = Math.exp(-Math.pow((r - 82) / 3.5, 2)) * 0.34;
-          const sat1 = Math.hypot(dx - 116, dy + 16) < 8 ? 0.85 : 0;
-          const sat2 = Math.hypot(dx + 96, dy - 28) < 6 ? 0.75 : 0;
-          const halo = Math.exp(-(r * r) / 4800) * 0.22;
-          density = Math.max(core, orb1, orb2, outer, sat1, sat2) + halo;
-        }
 
-        const edgeFade = Math.max(0, 1 - Math.hypot(dx / (w * 0.49), dy / (h * 0.49)) * 0.52);
-        density = Math.min(1, density * (0.45 + edgeFade * 0.65));
+          const edgeFade = Math.max(0, 1 - Math.hypot(dx / (w * 0.49), dy / (h * 0.49)) * 0.52);
+          density = Math.min(1, density * (0.45 + edgeFade * 0.65));
 
-        const threshold = (BAYER[(y / step) & 3][(x / step) & 3] + 0.5) / 16;
-        if (density > threshold) {
-          const size = density > 0.75 ? 2.6 : 1.9;
-          ctx.fillRect(x, y, size, size);
+          const threshold = (BAYER[gy][(x / step) & 3] + 0.5) / 16;
+          if (density > threshold) {
+            const size = density > 0.75 ? 2.6 : 1.9;
+            ctx.fillRect(x, y, size, size);
+          }
         }
       }
     }
+
+    function loop(now) {
+      if (document.hidden) {
+        rafId = requestAnimationFrame(loop);
+        return;
+      }
+      // Subtle 22 fps print-motion cadence (crisp & light on CPU)
+      if (now - lastFrame >= 45) {
+        lastFrame = now;
+        renderFrame(now * 0.001);
+      }
+      rafId = requestAnimationFrame(loop);
+    }
+
+    const hero = canvas.parentElement;
+    if (hero && !reducedMotion) {
+      hero.addEventListener('pointermove', function (e) {
+        const rect = hero.getBoundingClientRect();
+        targetX = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+        targetY = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+      });
+      hero.addEventListener('pointerleave', function () {
+        targetX = 0;
+        targetY = 0;
+      });
+    }
+
+    resize();
+    window.addEventListener('resize', function () {
+      resize();
+      if (reducedMotion) renderFrame(0);
+    });
+
+    if (reducedMotion) {
+      renderFrame(0);
+    } else {
+      rafId = requestAnimationFrame(loop);
+    }
+
+    return function stop() {
+      if (rafId) cancelAnimationFrame(rafId);
+    };
   }
 
   window.InkPaper = {
-    drawHalftone: drawHalftone,
     applyTheme: applyTheme,
     toggleTheme: toggleTheme
   };
@@ -206,7 +269,7 @@
         backdrop.classList.toggle('open');
       });
       backdrop.addEventListener('click', closeDrawer);
-      sidebar.querySelectorAll('a, button[data-project]').forEach(function (el) {
+      sidebar.querySelectorAll('a').forEach(function (el) {
         el.addEventListener('click', closeDrawer);
       });
     }
@@ -251,15 +314,11 @@
       updateToggleAllLabel();
     }
 
-    // Initial halftone render
+    // Start dynamic halftone animation
     const heroCanvas = document.getElementById('halftone-canvas');
     if (heroCanvas) {
       const kind = heroCanvas.getAttribute('data-halftone') || 'orbital';
-      drawHalftone(heroCanvas, kind);
-      window.addEventListener('resize', function () {
-        const currentKind = heroCanvas.getAttribute('data-halftone') || 'orbital';
-        drawHalftone(heroCanvas, currentKind);
-      });
+      createHalftoneAnimator(heroCanvas, kind);
     }
   });
 })();
