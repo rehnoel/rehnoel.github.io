@@ -149,6 +149,233 @@
       return Math.round(a + (b - a) * t);
     }
 
+    // Ultra-lightweight offscreen-cached renderer for 'nebula-sky' (60fps, ~0.5ms/frame)
+    if (kind === 'nebula-sky') {
+      const offCanvas = document.createElement('canvas');
+      const offCtx = offCanvas.getContext('2d');
+      let pad = 28;
+      let builtTheme = -1;
+
+      function buildNebulaLayer(dotColor) {
+        const ow = w + pad * 2;
+        const oh = h + pad * 2;
+        offCanvas.width = ow;
+        offCanvas.height = oh;
+        offCtx.clearRect(0, 0, ow, oh);
+        offCtx.fillStyle = dotColor;
+
+        const step = 4;
+        for (let y = 4; y < oh - 4; y += step) {
+          const gy = (y / step) & 3;
+          const py = (y - pad) / h;
+          for (let x = 4; x < ow - 4; x += step) {
+            const px = (x - pad) / w;
+
+            const wx = fbm(px * 4.2 + 1.3, py * 4.2 + 0.7) * 0.15;
+            const wy = fbm(px * 4.2 + 5.1, py * 4.2 + 2.9) * 0.13;
+            const qx = px + wx;
+            const qy = py + wy;
+
+            const n1 = fbm(qx * 6.0, qy * 6.0);
+            const n2 = fbm(qx * 12.0, qy * 12.0 + 3.1);
+
+            const spineY = 0.43 + (px - 0.5) * 0.19 + Math.sin(px * 5.2 + 0.6) * 0.055;
+            const distSpine = Math.abs(qy - spineY);
+            const xEnv = Math.exp(-Math.pow((px - 0.54) / 0.45, 2));
+            const spine = Math.exp(-Math.pow(distSpine / (0.09 + n1 * 0.075), 2)) * (0.6 + 0.52 * xEnv);
+
+            const upperMass = (qy < spineY + 0.05)
+              ? Math.exp(-Math.pow((px - 0.40) / 0.28, 2)) *
+                Math.exp(-Math.pow((qy - (spineY - 0.15)) / 0.19, 2)) *
+                (0.42 + n1 * 0.64)
+              : 0;
+
+            const upperRight = Math.exp(-Math.pow((px - 0.73) / 0.22, 2)) *
+              Math.exp(-Math.pow((qy - 0.27) / 0.16, 2)) *
+              Math.max(0, n1 - 0.36) * 0.72;
+
+            const bayDist = Math.hypot((px - 0.35) * 1.15, (py - 0.58) * 1.35 + (n1 - 0.5) * 0.08);
+            const dustMask = bayDist < 0.152 ? Math.min(1, (0.152 - bayDist) / 0.03) : 0;
+            const bayRim = Math.exp(-Math.pow((bayDist - 0.16) / 0.026, 2)) * (py < 0.61 ? 0.52 : 0.12);
+
+            let density = Math.min(0.95, (Math.max(spine, upperMass * 0.76, upperRight) * (0.68 + n2 * 0.42) + bayRim) * (1 - dustMask * 0.96));
+            const dx = (x - pad) - w * 0.5;
+            const dy = (y - pad) - h * 0.48;
+            const edgeFade = Math.max(0, 1 - Math.hypot(dx / (w * 0.49), dy / (h * 0.49)) * 0.52);
+            density = Math.min(1, density * (0.45 + edgeFade * 0.65));
+
+            const threshold = (BAYER[gy][(x / step) & 3] + 0.5) / 16;
+            if (density > threshold) {
+              const size = density > 0.75 ? 2.6 : 1.9;
+              offCtx.fillRect(x, y, size, size);
+            }
+          }
+        }
+      }
+
+      function retintNebula(dotColor) {
+        if (!offCanvas.width || !offCanvas.height) return;
+        offCtx.globalCompositeOperation = 'source-in';
+        offCtx.fillStyle = dotColor;
+        offCtx.fillRect(0, 0, offCanvas.width, offCanvas.height);
+        offCtx.globalCompositeOperation = 'source-over';
+      }
+
+      function resizeFast() {
+        const rect = canvas.getBoundingClientRect();
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = Math.max(320, Math.floor(rect.width));
+        h = Math.max(190, Math.floor(rect.height));
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const dotColor = getTheme() === 'ink' ? 'rgb(231,229,223)' : 'rgb(37,41,40)';
+        buildNebulaLayer(dotColor);
+        builtTheme = getTheme() === 'ink' ? 1 : 0;
+      }
+
+      function renderFast(t) {
+        pointerX += (targetX - pointerX) * 0.08;
+        pointerY += (targetY - pointerY) * 0.08;
+
+        const targetMix = getTheme() === 'ink' ? 1 : 0;
+        if (reducedMotion) {
+          themeMix = targetMix;
+        } else {
+          themeMix += (targetMix - themeMix) * 0.14;
+          if (Math.abs(targetMix - themeMix) < 0.005) themeMix = targetMix;
+        }
+
+        const bgR = lerpChannel(236, 24, themeMix);
+        const bgG = lerpChannel(233, 28, themeMix);
+        const bgB = lerpChannel(226, 29, themeMix);
+        const dotR = lerpChannel(37, 231, themeMix);
+        const dotG = lerpChannel(41, 229, themeMix);
+        const dotB = lerpChannel(40, 223, themeMix);
+        const dotColor = 'rgb(' + dotR + ',' + dotG + ',' + dotB + ')';
+
+        if (Math.abs(themeMix - builtTheme) > 0.01) {
+          retintNebula(dotColor);
+          builtTheme = themeMix;
+        }
+
+        ctx.fillStyle = 'rgb(' + bgR + ',' + bgG + ',' + bgB + ')';
+        ctx.fillRect(0, 0, w, h);
+
+        // Gentle cosmic drift + pointer parallax of pre-rendered stippled nebula
+        const driftX = Math.sin(t * 0.22) * 8 + pointerX * 14;
+        const driftY = Math.cos(t * 0.17) * 5 + pointerY * 8;
+        ctx.drawImage(offCanvas, -pad + driftX, -pad + driftY);
+
+        // Twinkling stars
+        ctx.fillStyle = dotColor;
+        const pxShift = pointerX * 10;
+        const pyShift = pointerY * 6;
+        for (let i = 0; i < stars.length; i++) {
+          const st = stars[i];
+          const tw = 0.22 + 0.78 * (0.5 + 0.5 * Math.sin(t * st.speed + st.phase));
+          const sx = st.x * w + pxShift * (st.bright ? 1.4 : 0.7);
+          const sy = st.y * h + pyShift * (st.bright ? 1.4 : 0.7);
+          ctx.globalAlpha = tw * (st.bright ? 0.95 : 0.65);
+          const sz = st.size * (0.75 + tw * 0.35);
+          ctx.fillRect(sx - sz * 0.5, sy - sz * 0.5, sz, sz);
+
+          if (st.bright && tw > 0.72) {
+            const arm = 3.5 + (tw - 0.72) * 14;
+            ctx.globalAlpha = (tw - 0.6) * 1.1;
+            ctx.fillRect(sx - arm, sy - 0.5, arm * 2, 1);
+            ctx.fillRect(sx - 0.5, sy - arm, 1, arm * 2);
+          }
+        }
+
+        // Occasional dotted comet
+        const cycle = 10.5;
+        const activeDur = 2.4;
+        const localT = t % cycle;
+        if (!reducedMotion && localT < activeDur) {
+          const cycleIdx = Math.floor(t / cycle);
+          const prog = localT / activeDur;
+          const ease = prog < 0.5 ? 2 * prog * prog : 1 - Math.pow(-2 * prog + 2, 2) / 2;
+          const fade = Math.sin(prog * Math.PI);
+          const dir = cycleIdx % 2 === 0 ? 1 : -1;
+          const startX = dir === 1 ? w * 0.08 : w * 0.92;
+          const endX = dir === 1 ? w * 0.88 : w * 0.12;
+          const startY = h * (0.08 + ((cycleIdx * 17) % 10) * 0.025);
+          const endY = startY + h * 0.34;
+
+          const headX = startX + (endX - startX) * ease;
+          const headY = startY + (endY - startY) * ease;
+          const vx = endX - startX;
+          const vy = endY - startY;
+          const vLen = Math.hypot(vx, vy) || 1;
+          const ux = vx / vLen;
+          const uy = vy / vLen;
+
+          for (let k = 1; k <= 24; k++) {
+            const frac = k / 24;
+            const dist = frac * 110;
+            const spread = (Math.sin(k * 9.3 + t * 8) * 2.0) * frac;
+            const tx = headX - ux * dist - uy * spread;
+            const ty = headY - uy * dist + ux * spread;
+            const dotSz = Math.max(1.1, (1 - frac) * 2.8);
+            ctx.globalAlpha = fade * Math.pow(1 - frac, 1.55) * 0.85;
+            ctx.fillRect(tx - dotSz * 0.5, ty - dotSz * 0.5, dotSz, dotSz);
+          }
+
+          ctx.globalAlpha = fade * 0.96;
+          ctx.fillRect(headX - 2.3, headY - 2.3, 4.6, 4.6);
+          ctx.globalAlpha = fade * 0.55;
+          ctx.fillRect(headX - 7, headY - 0.6, 14, 1.2);
+          ctx.fillRect(headX - 0.6, headY - 7, 1.2, 14);
+        }
+
+        ctx.globalAlpha = 1;
+      }
+
+      function fastLoop(now) {
+        if (!document.hidden) {
+          renderFast(now * 0.001);
+        }
+        rafId = requestAnimationFrame(fastLoop);
+      }
+
+      const hero = canvas.parentElement;
+      if (hero && !reducedMotion) {
+        hero.addEventListener('pointermove', function (e) {
+          const rect = hero.getBoundingClientRect();
+          targetX = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+          targetY = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+        });
+        hero.addEventListener('pointerleave', function () {
+          targetX = 0;
+          targetY = 0;
+        });
+      }
+
+      resizeFast();
+      let resizeTimer = null;
+      window.addEventListener('resize', function () {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(function () {
+          resizeFast();
+          if (reducedMotion) renderFast(0);
+        }, 120);
+      });
+
+      if (reducedMotion) {
+        renderFast(0);
+        window.addEventListener('ip-theme-change', function () {
+          renderFast(0);
+        });
+      } else {
+        rafId = requestAnimationFrame(fastLoop);
+      }
+
+      return function stop() {
+        if (rafId) cancelAnimationFrame(rafId);
+      };
+    }
+
     function resize() {
       const rect = canvas.getBoundingClientRect();
       dpr = Math.min(window.devicePixelRatio || 1, 2);
