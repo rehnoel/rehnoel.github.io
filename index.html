@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="es" data-theme="ink">
+<html lang="es" data-theme="paper">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Leonardo N. Hernández | Inicio</title>
+  <title>Leonardo Nicolás Hernández | Inicio</title>
   <script>
     (function(){try{var t=localStorage.getItem('ip-theme');if(t==='paper'||t==='ink'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();
   </script>
@@ -21,10 +21,10 @@
         <ellipse cx="12" cy="12" rx="10" ry="3.8" transform="rotate(-24 12 12)" stroke="currentColor" stroke-width="1.25"/>
         <circle cx="12" cy="12" r="2.3" fill="currentColor"/>
       </svg>
-      <span>L. HERNÁNDEZ</span>
+      <span>LEONARDO NICOLÁS</span>
     </a>
     <div class="ip-mobile-actions">
-      <button type="button" class="ip-icon-btn" data-theme-toggle aria-label="Cambiar modo Ink o Paper">
+      <button type="button" class="ip-icon-btn" data-theme-toggle aria-label="Cambiar modo Paper o Ink">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
           <circle cx="12" cy="12" r="5"></circle>
           <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
@@ -50,9 +50,8 @@
               <ellipse cx="12" cy="12" rx="10" ry="3.8" transform="rotate(-24 12 12)" stroke="currentColor" stroke-width="1.25"/>
               <circle cx="12" cy="12" r="2.3" fill="currentColor"/>
             </svg>
-            <span>L. HERNÁNDEZ</span>
+            <span>LEONARDO NICOLÁS</span>
           </a>
-          <span class="ip-version">2026</span>
         </div>
 
         <p class="ip-bio">
@@ -145,7 +144,7 @@
           <a href="https://www.linkedin.com/in/rehnoel/" target="_blank" rel="noopener noreferrer" title="LinkedIn">IN</a>
         </div>
         <div class="ip-theme-wrap">
-          <span class="ip-theme-label" data-theme-label>Ink</span>
+          <span class="ip-theme-label" data-theme-label>Paper</span>
           <button type="button" class="ip-icon-btn" data-theme-toggle aria-label="Cambiar entre modo Paper e Ink">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
               <circle cx="12" cy="12" r="5"></circle>
@@ -156,126 +155,37 @@
       </div>
     </aside>
 
-    <!-- Center Main Column (Focused Home) -->
+    <!-- Main Column (Ultra-minimal Home) -->
     <main class="ip-main">
       <div class="ip-hero">
         <canvas id="halftone-canvas" data-halftone="orbital"></canvas>
         <div class="ip-hero-fade"></div>
       </div>
 
-      <div class="ip-content">
-        <div class="ip-profile-chip">
+      <div class="ip-home-stage">
+        <div class="ip-home-avatar-wrap">
           <img
             src="images/profile.jpg"
             alt="Leonardo Nicolás Hernández"
-            class="ip-avatar"
-            onerror="this.style.display='none'"
+            class="ip-home-avatar"
           >
-          <div>
-            <div class="ip-kicker" style="margin-bottom: 2px;">
-              <span>⌂</span>
-              <span>Inicio</span>
-            </div>
-            <div style="font-size: 13px; color: var(--ink-main); font-weight: 500;">
-              Ingeniero Eléctrico Electrónico | Hardware &amp; BioMEMS
-            </div>
-          </div>
         </div>
 
-        <h1 class="ip-title">Leonardo Nicolás Hernández</h1>
+        <h1 class="ip-title" style="margin-bottom: 8px;">Leonardo Nicolás Hernández</h1>
+        <p class="ip-home-subtitle">Ingeniero Eléctrico Electrónico | Hardware &amp; BioMEMS</p>
 
-        <p class="ip-lead">
-          Espacio personal dedicado a mi trayectoria en diseño de hardware y BioMEMS, apuntes técnicos de electrónica y herramientas interactivas para divulgación científica.
-        </p>
-
-        <div class="ip-actions">
-          <a href="cv.html" class="ip-btn ip-btn-primary">
-            <span>Ir al CV</span>
-            <span aria-hidden="true">→</span>
-          </a>
+        <div class="ip-actions" style="margin-bottom: 0;">
+          <a href="cv.html" class="ip-btn ip-btn-primary">Ir al CV</a>
           <a href="museo.html" class="ip-btn ip-btn-secondary">Ir al Museo</a>
           <a href="blog.html" class="ip-btn ip-btn-secondary">Ir al Blog</a>
         </div>
-
-        <div class="ip-meta-strip">
-          <div class="ip-meta-cell">
-            <div class="ip-meta-label">Área</div>
-            <div class="ip-meta-value">Ing. Eléctrica y Electrónica</div>
-          </div>
-          <div class="ip-meta-cell">
-            <div class="ip-meta-label">Enfoque</div>
-            <div class="ip-meta-value">Hardware &amp; BioMEMS</div>
-          </div>
-          <div class="ip-meta-cell">
-            <div class="ip-meta-label">Universidad</div>
-            <div class="ip-meta-value">UNAM</div>
-          </div>
-          <div class="ip-meta-cell">
-            <div class="ip-meta-label">Sitio</div>
-            <div class="ip-meta-value">rehnoel.github.io</div>
-          </div>
-        </div>
-
-        <div class="ip-editorial-grid">
-          <div>
-            <p>Usa el menú expandible de la izquierda o los botones superiores para navegar por cada sección por separado: <strong>CV / Portafolio</strong>, <strong>Museo</strong> y <strong>Blog</strong>.</p>
-          </div>
-          <div>
-            <p>El sitio está construido en HTML y CSS puro con modo dual <strong>Ink</strong> y <strong>Paper</strong> pensado para lectura cómoda en cualquier pantalla.</p>
-          </div>
-        </div>
       </div>
+
+      <footer class="ip-page-footer">
+        <span>© 2026 Leonardo Nicolás</span>
+        <span>rehnoel.github.io</span>
+      </footer>
     </main>
-
-    <!-- Right Column -->
-    <aside class="ip-aside">
-      <div>
-        <div class="ip-aside-title">Reciente</div>
-        <div class="ip-timeline">
-          <div class="ip-tl-item latest">
-            <span class="ip-tl-dot"></span>
-            <div class="ip-tl-head">
-              <a href="Tipos_de_estrellas.html" class="ip-tl-name">Estrellas 3D</a>
-              <span class="ip-tl-date">19 Oct 2026</span>
-            </div>
-            <p class="ip-tl-desc">Comparador 3D de tipos espectrales y escalas estelares.</p>
-          </div>
-
-          <div class="ip-tl-item">
-            <span class="ip-tl-dot"></span>
-            <div class="ip-tl-head">
-              <a href="agujero-negro-3d.html" class="ip-tl-name">Agujero Negro 3D</a>
-              <span class="ip-tl-date">06 Oct 2026</span>
-            </div>
-            <p class="ip-tl-desc">Simulador de lente gravitacional por Raymarching.</p>
-          </div>
-
-          <div class="ip-tl-item">
-            <span class="ip-tl-dot"></span>
-            <div class="ip-tl-head">
-              <a href="rectificadores.html" class="ip-tl-name">Rectificadores</a>
-              <span class="ip-tl-date">09 Jul 2026</span>
-            </div>
-            <p class="ip-tl-desc">Artículo interactivo de rectificación de onda.</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="ip-aside-footer">
-        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" class="ip-watermark" aria-hidden="true">
-          <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1" stroke-dasharray="2 2"/>
-          <ellipse cx="12" cy="12" rx="10" ry="3.8" transform="rotate(-24 12 12)" stroke="currentColor" stroke-width="1"/>
-          <circle cx="12" cy="12" r="2.2" fill="currentColor"/>
-        </svg>
-        <p class="ip-aside-note">
-          Alterna entre modo <strong>Ink</strong> y <strong>Paper</strong> con el botón inferior de la barra izquierda.
-        </p>
-        <div class="ip-colophon">
-          <span>© 2026 L. Hernández</span>
-          <span>INICIO</span>
-        </div>
-      </div>
-    </aside>
   </div>
 
   <script src="js/ink-paper.js"></script>
