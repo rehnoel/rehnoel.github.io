@@ -56,7 +56,7 @@
         </div>
 
         <p class="ip-bio">
-          Ingeniero Eléctrico Electrónico. Hardware, BioMEMS y herramientas interactivas de mediación científica y astronomía.
+          Ingeniero Eléctrico Electrónico. Hardware, BioMEMS y herramientas interactivas de mediación científica.
         </p>
 
         <div class="ip-sidebar-cta">
@@ -66,63 +66,75 @@
           </a>
         </div>
 
+        <div class="ip-nav-toolbar">
+          <span>Navegación</span>
+          <button type="button" id="ip-toggle-all" class="ip-text-btn">Expandir</button>
+        </div>
+
         <nav class="ip-nav" aria-label="Navegación principal">
           <a href="index.html" class="ip-nav-item active">
             <span class="ip-glyph">⌂</span>
             <span>Inicio</span>
           </a>
 
-          <div class="ip-nav-group">
-            <a href="museo.html" class="ip-nav-heading">
-              <span class="ip-glyph">◫</span>
-              <span>Museo</span>
-            </a>
+          <div class="ip-nav-group" data-group="cv">
+            <div class="ip-nav-row">
+              <a href="cv.html" class="ip-nav-heading">
+                <span class="ip-glyph">◩</span>
+                <span class="ip-truncate">CV / Portafolio</span>
+              </a>
+              <button type="button" class="ip-expand-btn" aria-label="Expandir CV">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M9 6l6 6-6 6"></path>
+                </svg>
+              </button>
+            </div>
             <div class="ip-tree">
-              <a href="museo.html#estrellas" class="ip-nav-item">
-                <span class="ip-glyph">✦</span>
-                <span class="ip-truncate">Tipos de Estrellas 3D</span>
-              </a>
-              <a href="museo.html#agujero3d" class="ip-nav-item">
-                <span class="ip-glyph">◉</span>
-                <span class="ip-truncate">Agujero Negro 3D</span>
-              </a>
-              <a href="museo.html#anatomia" class="ip-nav-item">
-                <span class="ip-glyph">◎</span>
-                <span class="ip-truncate">Anatomía Agujero Negro</span>
-              </a>
-              <a href="museo.html#nebulosa" class="ip-nav-item">
-                <span class="ip-glyph">◌</span>
-                <span class="ip-truncate">Nebulosa de la Hélice</span>
-              </a>
+              <a href="cv.html#experiencia" class="ip-nav-item"><span class="ip-glyph">·</span><span>Experiencia</span></a>
+              <a href="cv.html#educacion" class="ip-nav-item"><span class="ip-glyph">·</span><span>Educación</span></a>
+              <a href="cv.html#publicaciones" class="ip-nav-item"><span class="ip-glyph">·</span><span>Publicaciones</span></a>
+              <a href="cv.html#habilidades" class="ip-nav-item"><span class="ip-glyph">·</span><span>Habilidades</span></a>
             </div>
           </div>
 
-          <div class="ip-nav-group">
-            <a href="blog.html" class="ip-nav-heading">
-              <span class="ip-glyph">▤</span>
-              <span>Blog</span>
-            </a>
+          <div class="ip-nav-group" data-group="museo">
+            <div class="ip-nav-row">
+              <a href="museo.html" class="ip-nav-heading">
+                <span class="ip-glyph">◫</span>
+                <span class="ip-truncate">Museo</span>
+              </a>
+              <button type="button" class="ip-expand-btn" aria-label="Expandir Museo">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M9 6l6 6-6 6"></path>
+                </svg>
+              </button>
+            </div>
             <div class="ip-tree">
-              <a href="rectificadores.html" class="ip-nav-item">
-                <span class="ip-glyph">∿</span>
-                <span class="ip-truncate">Rectificadores de Onda</span>
-              </a>
-              <a href="blog.html#pcb" class="ip-nav-item">
-                <span class="ip-glyph">⊞</span>
-                <span class="ip-truncate">Integridad en PCBs</span>
-              </a>
-              <a href="blog.html#biomems" class="ip-nav-item">
-                <span class="ip-glyph">◈</span>
-                <span class="ip-truncate">BioMEMS Espacial</span>
-              </a>
+              <a href="Tipos_de_estrellas.html" class="ip-nav-item"><span class="ip-glyph">✦</span><span class="ip-truncate">Tipos de Estrellas 3D</span></a>
+              <a href="agujero-negro-3d.html" class="ip-nav-item"><span class="ip-glyph">◉</span><span class="ip-truncate">Agujero Negro 3D</span></a>
+              <a href="agujero-negro.html" class="ip-nav-item"><span class="ip-glyph">◎</span><span class="ip-truncate">Anatomía Agujero Negro</span></a>
+              <a href="nebulosa-3d.html" class="ip-nav-item"><span class="ip-glyph">◌</span><span class="ip-truncate">Nebulosa de la Hélice</span></a>
             </div>
           </div>
 
-          <div class="ip-nav-group">
-            <a href="cv.html" class="ip-nav-item">
-              <span class="ip-glyph">◩</span>
-              <span>CV / Portafolio</span>
-            </a>
+          <div class="ip-nav-group" data-group="blog">
+            <div class="ip-nav-row">
+              <a href="blog.html" class="ip-nav-heading">
+                <span class="ip-glyph">▤</span>
+                <span class="ip-truncate">Blog</span>
+              </a>
+              <button type="button" class="ip-expand-btn" aria-label="Expandir Blog">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M9 6l6 6-6 6"></path>
+                </svg>
+              </button>
+            </div>
+            <div class="ip-tree">
+              <a href="rectificadores.html" class="ip-nav-item"><span class="ip-glyph">∿</span><span class="ip-truncate">Rectificadores de Onda</span></a>
+              <a href="blog.html#pcb" class="ip-nav-item"><span class="ip-glyph">⊞</span><span class="ip-truncate">Integridad en PCBs</span></a>
+              <a href="blog.html#biomems" class="ip-nav-item"><span class="ip-glyph">◈</span><span class="ip-truncate">BioMEMS Espacial</span></a>
+              <a href="blog.html#fpga" class="ip-nav-item"><span class="ip-glyph">⌘</span><span class="ip-truncate">Depuración de FPGAs</span></a>
+            </div>
           </div>
         </nav>
       </div>
@@ -144,7 +156,7 @@
       </div>
     </aside>
 
-    <!-- Center Main Column -->
+    <!-- Center Main Column (Focused Home) -->
     <main class="ip-main">
       <div class="ip-hero">
         <canvas id="halftone-canvas" data-halftone="orbital"></canvas>
@@ -162,26 +174,32 @@
           <div>
             <div class="ip-kicker" style="margin-bottom: 2px;">
               <span>⌂</span>
-              <span>Inicio · Cuaderno técnico</span>
+              <span>Inicio</span>
             </div>
-            <div style="font-size: 13px; color: var(--ink-main); font-weight: 500;">Leonardo Nicolás Hernández</div>
+            <div style="font-size: 13px; color: var(--ink-main); font-weight: 500;">
+              Ingeniero Eléctrico Electrónico | Hardware &amp; BioMEMS
+            </div>
           </div>
         </div>
 
-        <h1 class="ip-title">Hardware, BioMEMS y herramientas interactivas para explicar ciencia.</h1>
+        <h1 class="ip-title">Leonardo Nicolás Hernández</h1>
+
+        <p class="ip-lead">
+          Espacio personal dedicado a mi trayectoria en diseño de hardware y BioMEMS, apuntes técnicos de electrónica y herramientas interactivas para divulgación científica.
+        </p>
 
         <div class="ip-actions">
-          <a href="museo.html" class="ip-btn ip-btn-primary">
-            <span>Explorar Museo</span>
-            <span aria-hidden="true">↗</span>
+          <a href="cv.html" class="ip-btn ip-btn-primary">
+            <span>Ir al CV</span>
+            <span aria-hidden="true">→</span>
           </a>
-          <a href="cv.html" class="ip-btn ip-btn-secondary">CV / Portafolio</a>
-          <a href="blog.html" class="ip-btn ip-btn-secondary">Blog</a>
+          <a href="museo.html" class="ip-btn ip-btn-secondary">Ir al Museo</a>
+          <a href="blog.html" class="ip-btn ip-btn-secondary">Ir al Blog</a>
         </div>
 
         <div class="ip-meta-strip">
           <div class="ip-meta-cell">
-            <div class="ip-meta-label">Disciplina</div>
+            <div class="ip-meta-label">Área</div>
             <div class="ip-meta-value">Ing. Eléctrica y Electrónica</div>
           </div>
           <div class="ip-meta-cell">
@@ -189,7 +207,7 @@
             <div class="ip-meta-value">Hardware &amp; BioMEMS</div>
           </div>
           <div class="ip-meta-cell">
-            <div class="ip-meta-label">Formación</div>
+            <div class="ip-meta-label">Universidad</div>
             <div class="ip-meta-value">UNAM</div>
           </div>
           <div class="ip-meta-cell">
@@ -200,83 +218,36 @@
 
         <div class="ip-editorial-grid">
           <div>
-            <p>Este espacio reúne mi trabajo técnico en diseño de hardware, microelectrónica y dispositivos BioMEMS junto con experimentos interactivos construidos directamente para el navegador.</p>
-            <p>En la sección de <strong>Museo</strong> encontrarás simuladores tridimensionales y diagramas interactivos de astronomía pensados para mediación museográfica y divulgación visual.</p>
+            <p>Usa el menú expandible de la izquierda o los botones superiores para navegar por cada sección por separado: <strong>CV / Portafolio</strong>, <strong>Museo</strong> y <strong>Blog</strong>.</p>
           </div>
           <div>
-            <p>El <strong>Blog</strong> documenta apuntes de ingeniería —desde rectificadores de onda simulados en vivo hasta integridad de señal en PCBs, depuración de FPGAs y microfluídica espacial.</p>
-            <p>Todo el sitio está escrito en HTML, CSS y JavaScript puro, con estética editorial <em>Ink &amp; Paper</em> diseñada para lectura prolongada.</p>
+            <p>El sitio está construido en HTML y CSS puro con modo dual <strong>Ink</strong> y <strong>Paper</strong> pensado para lectura cómoda en cualquier pantalla.</p>
           </div>
         </div>
-
-        <section class="ip-section">
-          <div class="ip-section-header">
-            <h2 class="ip-section-title">Índice del Sitio</h2>
-            <span class="ip-section-count">04 SECCIONES</span>
-          </div>
-
-          <div class="ip-cards-grid">
-            <a href="museo.html" class="ip-card">
-              <div>
-                <div class="ip-card-kicker">01 · MUSEO</div>
-                <h3>Interactivos de Astronomía</h3>
-                <p>Simuladores 3D de agujeros negros, comparador de tipos de estrellas y escala 1:1 de la Nebulosa de la Hélice.</p>
-              </div>
-              <span class="ip-card-link">Abrir Museo →</span>
-            </a>
-
-            <a href="cv.html" class="ip-card">
-              <div>
-                <div class="ip-card-kicker">02 · CV / PORTAFOLIO</div>
-                <h3>Trayectoria e Ingeniería</h3>
-                <p>Experiencia en Chamberlain Group, investigación BioMEMS en UNAM, publicaciones en IAC 2025 y habilidades.</p>
-              </div>
-              <span class="ip-card-link">Ver CV →</span>
-            </a>
-
-            <a href="blog.html" class="ip-card">
-              <div>
-                <div class="ip-card-kicker">03 · BLOG</div>
-                <h3>Artículos y Reflexiones</h3>
-                <p>Notas técnicas sobre electrónica, PCBs de alta velocidad, BioMEMS en exploración espacial y FPGAs.</p>
-              </div>
-              <span class="ip-card-link">Leer Blog →</span>
-            </a>
-
-            <a href="rectificadores.html" class="ip-card">
-              <div>
-                <div class="ip-card-kicker">04 · INTERACTIVO</div>
-                <h3>Rectificadores de Onda</h3>
-                <p>Simulación interactiva de rectificación de media onda y onda completa con diodos e integrales de voltaje DC.</p>
-              </div>
-              <span class="ip-card-link">Abrir laboratorio ↗</span>
-            </a>
-          </div>
-        </section>
       </div>
     </main>
 
-    <!-- Right Column (Changelog) -->
+    <!-- Right Column -->
     <aside class="ip-aside">
       <div>
-        <div class="ip-aside-title">Actualizaciones</div>
+        <div class="ip-aside-title">Reciente</div>
         <div class="ip-timeline">
           <div class="ip-tl-item latest">
             <span class="ip-tl-dot"></span>
             <div class="ip-tl-head">
-              <a href="museo.html#estrellas" class="ip-tl-name">Estrellas 3D</a>
+              <a href="Tipos_de_estrellas.html" class="ip-tl-name">Estrellas 3D</a>
               <span class="ip-tl-date">19 Oct 2026</span>
             </div>
-            <p class="ip-tl-desc">Comparador 3D de clases espectrales O–M, púlsares y escalas frente al Sol.</p>
+            <p class="ip-tl-desc">Comparador 3D de tipos espectrales y escalas estelares.</p>
           </div>
 
           <div class="ip-tl-item">
             <span class="ip-tl-dot"></span>
             <div class="ip-tl-head">
-              <a href="museo.html#agujero3d" class="ip-tl-name">Agujero Negro 3D</a>
+              <a href="agujero-negro-3d.html" class="ip-tl-name">Agujero Negro 3D</a>
               <span class="ip-tl-date">06 Oct 2026</span>
             </div>
-            <p class="ip-tl-desc">Simulador en tiempo real por Raymarching con lente gravitacional y Doppler.</p>
+            <p class="ip-tl-desc">Simulador de lente gravitacional por Raymarching.</p>
           </div>
 
           <div class="ip-tl-item">
@@ -285,16 +256,7 @@
               <a href="rectificadores.html" class="ip-tl-name">Rectificadores</a>
               <span class="ip-tl-date">09 Jul 2026</span>
             </div>
-            <p class="ip-tl-desc">Artículo interactivo de rectificación de onda senoidal y análisis de voltaje DC.</p>
-          </div>
-
-          <div class="ip-tl-item">
-            <span class="ip-tl-dot"></span>
-            <div class="ip-tl-head">
-              <a href="cv.html" class="ip-tl-name">IAC 2025 Sídney</a>
-              <span class="ip-tl-date">Sep 2025</span>
-            </div>
-            <p class="ip-tl-desc">Ponencia sobre tecnologías microfluídicas para búsqueda de vida en lunas heladas.</p>
+            <p class="ip-tl-desc">Artículo interactivo de rectificación de onda.</p>
           </div>
         </div>
       </div>
@@ -306,11 +268,11 @@
           <circle cx="12" cy="12" r="2.2" fill="currentColor"/>
         </svg>
         <p class="ip-aside-note">
-          Alterna entre modo <strong>Ink</strong> y <strong>Paper</strong> desde el botón inferior de la barra izquierda.
+          Alterna entre modo <strong>Ink</strong> y <strong>Paper</strong> con el botón inferior de la barra izquierda.
         </p>
         <div class="ip-colophon">
           <span>© 2026 L. Hernández</span>
-          <span>HTML/CSS</span>
+          <span>INICIO</span>
         </div>
       </div>
     </aside>

@@ -219,37 +219,119 @@ p:last-child {
 }
 
 .ip-nav-group {
-  margin-top: 8px;
+  margin-top: 4px;
+}
+
+.ip-nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  border-radius: 5px;
+  transition: background-color 0.16s ease;
+}
+
+.ip-nav-row:hover {
+  background-color: var(--surface-hover);
+}
+
+.ip-nav-row.active {
+  background-color: var(--surface-subtle);
 }
 
 .ip-nav-heading {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 5px 8px;
+  padding: 6px 8px;
   border-radius: 5px;
   color: var(--ink-secondary);
-  font-weight: 500;
-  transition: background-color 0.16s ease, color 0.16s ease;
+  font-weight: 400;
+  transition: color 0.16s ease;
 }
 
-.ip-nav-heading:hover {
-  background-color: var(--surface-hover);
-  color: var(--ink-main);
-}
-
+.ip-nav-row:hover .ip-nav-heading,
+.ip-nav-row.active .ip-nav-heading,
 .ip-nav-heading.active {
   color: var(--ink-main);
+}
+
+.ip-nav-row.active .ip-nav-heading {
+  font-weight: 500;
+}
+
+.ip-expand-btn {
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: color 0.16s ease, transform 0.2s ease, background-color 0.16s ease;
+}
+
+.ip-expand-btn:hover {
+  color: var(--ink-main);
+  background-color: var(--surface-subtle);
+}
+
+.ip-nav-group.is-open > .ip-nav-row .ip-expand-btn svg {
+  transform: rotate(90deg);
+}
+
+.ip-expand-btn svg {
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .ip-tree {
   margin-left: 14px;
   padding-left: 10px;
   margin-top: 2px;
+  margin-bottom: 4px;
   border-left: 1px solid var(--hairline);
-  display: flex;
+  display: none;
   flex-direction: column;
   gap: 2px;
+}
+
+.ip-nav-group.is-open > .ip-tree {
+  display: flex;
+}
+
+.ip-nav-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px 8px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--hairline);
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+.ip-text-btn {
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  cursor: pointer;
+  padding: 2px 5px;
+  border-radius: 4px;
+  transition: color 0.16s ease, background-color 0.16s ease;
+}
+
+.ip-text-btn:hover {
+  color: var(--ink-main);
+  background-color: var(--surface-subtle);
 }
 
 .ip-nav-item {
