@@ -64,6 +64,25 @@
     let lastFrame = 0;
     const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+    // Deterministic starfield for 'nebula-sky'
+    const stars = [];
+    for (let i = 0; i < 72; i++) {
+      const s1 = Math.sin(i * 127.1 + 311.7) * 43758.5453;
+      const s2 = Math.sin(i * 269.5 + 183.3) * 43758.5453;
+      const s3 = Math.sin(i * 419.2 + 97.1) * 43758.5453;
+      const rx = s1 - Math.floor(s1);
+      const ry = s2 - Math.floor(s2);
+      const rb = s3 - Math.floor(s3);
+      stars.push({
+        x: 0.03 + rx * 0.94,
+        y: 0.04 + ry * 0.82,
+        size: rb > 0.8 ? 2.6 : rb > 0.45 ? 1.9 : 1.3,
+        bright: rb > 0.78,
+        speed: 1.1 + rb * 2.4,
+        phase: rx * Math.PI * 2
+      });
+    }
+
     function lerpChannel(a, b, t) {
       return Math.round(a + (b - a) * t);
     }
@@ -102,12 +121,12 @@
       ctx.fillStyle = 'rgb(' + bgR + ',' + bgG + ',' + bgB + ')';
       ctx.fillRect(0, 0, w, h);
 
-      // Scale orbital animation generously when occupying full Home viewport
-      const isFullOrbital = kind === 'orbital' && h > 340;
-      const scale = isFullOrbital ? Math.min(w, h) / 300 : 1;
-      const cx = w * 0.5 + pointerX * (isFullOrbital ? 22 : 14);
-      const cy = h * (isFullOrbital ? 0.36 : 0.48) + pointerY * (isFullOrbital ? 14 : 8);
-      const step = isFullOrbital ? 5 : 4;
+      // Scale orbital/nebula animation generously when occupying full Home viewport
+      const isFullSky = (kind === 'nebula-sky' || kind === 'orbital') && h > 340;
+      const scale = isFullSky ? Math.min(w, h) / 300 : 1;
+      const cx = w * 0.5 + pointerX * (isFullSky ? 24 : 14);
+      const cy = h * (isFullSky ? 0.38 : 0.48) + pointerY * (isFullSky ? 14 : 8);
+      const step = isFullSky ? 5 : 4;
       ctx.fillStyle = 'rgb(' + dotR + ',' + dotG + ',' + dotB + ')';
 
       // Precompute trig values per frame for smooth performance
@@ -140,7 +159,23 @@
           const dy = y - cy;
           let density = 0;
 
-          if (kind === 'agujero3d') {
+          if (kind === 'nebula-sky') {
+            // Cinematic drifting halftone nebula band + glowing gas pockets
+            const nx = dx / (w * 0.34);
+            const ny = dy / (h * 0.32);
+            // Gentle diagonal cosmic veil
+            const diag = ny * 0.85 + nx * 0.34 + 0.18 * Math.sin(nx * 1.9 + t * 0.18);
+            const band = Math.exp(-(diag * diag) * 1.65);
+            // Turbulent multi-harmonic nebula filaments
+            const w1 = Math.sin(nx * 2.4 + t * 0.16 + Math.cos(ny * 2.1 - t * 0.12));
+            const w2 = Math.cos(nx * 3.8 - ny * 2.7 - t * 0.21);
+            const w3 = Math.sin((nx + ny) * 4.5 + t * 0.11);
+            const cloud = 0.5 + 0.28 * w1 + 0.16 * w2 + 0.08 * w3;
+            // Bright star-forming core pockets
+            const cA = Math.exp(-(Math.pow(nx + 0.52, 2) + Math.pow(ny + 0.14, 2)) * 2.6) * 0.42;
+            const cB = Math.exp(-(Math.pow(nx - 0.58, 2) + Math.pow(ny - 0.18, 2)) * 2.9) * 0.36;
+            density = band * cloud * 0.86 + cA + cB;
+          } else if (kind === 'agujero3d') {
             const r = Math.hypot(dx, dy);
             const coreR = Math.min(w, h) * 0.165;
             if (r < coreR * 0.9) {
@@ -221,6 +256,76 @@
             ctx.fillRect(x, y, size, size);
           }
         }
+      }
+
+      // Overlay twinkling stars & occasional comet for 'nebula-sky'
+      if (kind === 'nebula-sky') {
+        const pxShift = pointerX * 10;
+        const pyShift = pointerY * 6;
+
+        for (let i = 0; i < stars.length; i++) {
+          const st = stars[i];
+          const tw = 0.22 + 0.78 * (0.5 + 0.5 * Math.sin(t * st.speed + st.phase));
+          const sx = st.x * w + pxShift * (st.bright ? 1.4 : 0.7);
+          const sy = st.y * h + pyShift * (st.bright ? 1.4 : 0.7);
+          ctx.globalAlpha = tw * (st.bright ? 0.95 : 0.65);
+          const sz = st.size * (0.75 + tw * 0.35);
+          ctx.fillRect(sx - sz * 0.5, sy - sz * 0.5, sz, sz);
+
+          // 4-point cross sparkle when bright star peaks
+          if (st.bright && tw > 0.72) {
+            const arm = 3.5 + (tw - 0.72) * 14;
+            ctx.globalAlpha = (tw - 0.6) * 1.1;
+            ctx.fillRect(sx - arm, sy - 0.5, arm * 2, 1);
+            ctx.fillRect(sx - 0.5, sy - arm, 1, arm * 2);
+          }
+        }
+
+        // Occasional comet streaking diagonally across the sky every ~11s
+        const cycle = 11.0;
+        const activeDur = 2.6;
+        const localT = t % cycle;
+        if (!reducedMotion && localT < activeDur) {
+          const cycleIdx = Math.floor(t / cycle);
+          const prog = localT / activeDur;
+          const ease = prog < 0.5 ? 2 * prog * prog : 1 - Math.pow(-2 * prog + 2, 2) / 2;
+          const fade = Math.sin(prog * Math.PI);
+          const dir = cycleIdx % 2 === 0 ? 1 : -1;
+          const startX = dir === 1 ? w * 0.08 : w * 0.92;
+          const endX = dir === 1 ? w * 0.88 : w * 0.12;
+          const startY = h * (0.08 + ((cycleIdx * 17) % 10) * 0.025);
+          const endY = startY + h * 0.34;
+
+          const headX = startX + (endX - startX) * ease;
+          const headY = startY + (endY - startY) * ease;
+          const vx = (endX - startX);
+          const vy = (endY - startY);
+          const vLen = Math.hypot(vx, vy) || 1;
+          const ux = vx / vLen;
+          const uy = vy / vLen;
+
+          // Dotted tapering tail
+          const tailSteps = 26;
+          for (let k = 1; k <= tailSteps; k++) {
+            const frac = k / tailSteps;
+            const dist = frac * 115;
+            const spread = (Math.sin(k * 9.3 + t * 8) * 2.2) * frac;
+            const tx = headX - ux * dist - uy * spread;
+            const ty = headY - uy * dist + ux * spread;
+            const dotSz = Math.max(1.1, (1 - frac) * 3.0);
+            ctx.globalAlpha = fade * Math.pow(1 - frac, 1.55) * 0.85;
+            ctx.fillRect(tx - dotSz * 0.5, ty - dotSz * 0.5, dotSz, dotSz);
+          }
+
+          // Bright comet coma head
+          ctx.globalAlpha = fade * 0.96;
+          ctx.fillRect(headX - 2.4, headY - 2.4, 4.8, 4.8);
+          ctx.globalAlpha = fade * 0.55;
+          ctx.fillRect(headX - 7, headY - 0.6, 14, 1.2);
+          ctx.fillRect(headX - 0.6, headY - 7, 1.2, 14);
+        }
+
+        ctx.globalAlpha = 1;
       }
     }
 

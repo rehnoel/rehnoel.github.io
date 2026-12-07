@@ -677,6 +677,127 @@ html[data-theme="ink"] .ip-home-canvas-fade {
   color: var(--ink-muted);
 }
 
+/* Article Prose & Interactive Controls (for Blog Posts like rectificadores.html) */
+.ip-prose {
+  font-size: 14.5px;
+  line-height: 1.78;
+  color: var(--ink-secondary);
+}
+
+.ip-prose h2 {
+  margin: 28px 0 12px;
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--ink-main);
+  letter-spacing: -0.015em;
+}
+
+.ip-prose strong {
+  color: var(--ink-main);
+  font-weight: 500;
+}
+
+.ip-math-block {
+  overflow-x: auto;
+  margin: 18px 0;
+  padding: 14px 18px;
+  border-left: 2px solid var(--hairline-strong);
+  background-color: var(--surface-subtle);
+  color: var(--ink-main);
+}
+
+.ip-panel {
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  overflow: hidden;
+  margin: 24px 0;
+  background-color: var(--surface);
+}
+
+.ip-panel-head {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--hairline);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ip-panel-body {
+  padding: 18px 20px;
+}
+
+.ip-control-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.ip-control-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.ip-control-label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-main);
+}
+
+.ip-control-sub {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-muted);
+}
+
+.ip-switch-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-secondary);
+}
+
+.ip-switch {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 38px;
+  height: 20px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline-strong);
+  background-color: var(--surface-subtle);
+  position: relative;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.ip-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background-color: var(--ink-muted);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+}
+
+.ip-switch:checked {
+  background-color: var(--btn-primary-bg);
+  border-color: var(--btn-primary-bg);
+}
+
+.ip-switch:checked::after {
+  transform: translateX(18px);
+  background-color: var(--btn-primary-fg);
+}
+
 .ip-kicker {
   display: inline-flex;
   align-items: center;
