@@ -440,6 +440,11 @@
       const sat2Y = sat2LocalX * s2 + sat2LocalY * c2;
 
       const pulseRadius = ((t * 46) % 120) + 32;
+      const probeX = Math.sin(t * 0.55) * 44;
+      const probeY = -44 + Math.cos(t * 1.1) * 5;
+      const probePulse = (t * 48) % 95;
+      const e1 = ((t * 95) % 270) - 135;
+      const e2 = (((t * 95) + 135) % 270) - 135;
 
       for (let y = 8; y < h - 8; y += step) {
         const gy = (y / step) & 3;
@@ -518,6 +523,57 @@
             const gridH = Math.abs(dy - 26) < 1.5 && Math.abs(dx) < 220 ? 0.42 : 0;
             const gridV = Math.abs((dx + 220) % 55) < 1.5 && Math.abs(dy) < 76 ? 0.15 : 0;
             density = Math.max(mainCurve, ghostCurve, fillUnder, gridH, gridV);
+          } else if (kind === 'icy-moon-probe') {
+            const limbDist = Math.hypot(dx, dy - 310);
+            const surface = limbDist < 245 ? (0.78 + 0.14 * Math.sin(dx * 0.08 + dy * 0.12)) : 0;
+            const rim = Math.exp(-Math.pow((limbDist - 247) / 3.2, 2)) * 0.85;
+            let plume = 0;
+            if (dy < 72) {
+              const hUp = 72 - dy;
+              const spread = 10 + hUp * 0.36;
+              const sway = Math.sin(hUp * 0.055 - t * 2.1) * (hUp * 0.05);
+              const px = dx + 22 - sway;
+              const cone = Math.exp(-Math.pow(px / spread, 2)) * Math.max(0, 1 - hUp / 175);
+              const wisps = 0.5 + 0.5 * Math.sin(hUp * 0.15 - t * 3.8 + dx * 0.045);
+              plume = cone * wisps * 0.62;
+            }
+            const qx = dx - probeX;
+            const qy = dy - probeY;
+            const bus = Math.abs(qx) < 11 && Math.abs(qy) < 9 ? 0.94 : 0;
+            const dishR = Math.hypot(qx, qy + 22);
+            const dish = qy < -6 && qy > -19 && Math.abs(qx) < 18 && Math.abs(dishR - 18) < 3.2 ? 0.92 : 0;
+            const feed = Math.abs(qx) < 2 && qy < -12 && qy > -22 ? 0.85 : 0;
+            const wing = Math.abs(qy) < 4.5 && Math.abs(qx) > 12 && Math.abs(qx) < 62 ? 0.82 : 0;
+            const wingCells = wing > 0 && Math.abs(qx % 10) < 1.8 ? 0.25 : wing;
+            let radar = 0;
+            if (qy > 10 && qy < 105 && Math.abs(qx) < qy * 0.68) {
+              const rr = Math.hypot(qx, qy);
+              const arc1 = Math.exp(-Math.pow((rr - probePulse) / 3.8, 2));
+              const arc2 = Math.exp(-Math.pow((rr - ((probePulse + 47) % 95)) / 3.8, 2));
+              radar = Math.max(arc1, arc2) * Math.max(0, 1 - rr / 108) * 0.68;
+            }
+            density = Math.max(surface, rim, plume, bus, dish, feed, wingCells, radar);
+          } else if (kind === 'nanoelectronics') {
+            const sub = dy > 38 && Math.abs(dx) < 175 ? 0.22 : 0;
+            const src = dx > -165 && dx < -54 && dy > -10 && dy < 44 ? 0.72 : 0;
+            const drn = dx > 54 && dx < 165 && dy > -10 && dy < 44 ? 0.72 : 0;
+            const contactL = dx > -142 && dx < -96 && dy > -36 && dy <= -10 ? 0.84 : 0;
+            const contactR = dx > 96 && dx < 142 && dy > -36 && dy <= -10 ? 0.84 : 0;
+            const oxide = Math.abs(dx) < 56 && dy > -26 && dy < -14 ? 0.42 : 0;
+            const gate = Math.abs(dx) < 48 && dy > -64 && dy <= -26 ? 0.88 : 0;
+            const gateLead = Math.abs(dx) < 8 && dy > -92 && dy <= -64 ? 0.78 : 0;
+            const eField = Math.abs(dx) < 46 && dy > -14 && dy < 36 && Math.abs(((dx + 50) % 14) - 7) < 1.6
+              ? (0.28 + 0.16 * Math.sin(dy * 0.25 - t * 4.0)) : 0;
+            let wave = 0;
+            if (Math.abs(dx) < 158 && Math.abs(dy - 12) < 28) {
+              const env = Math.max(Math.exp(-Math.pow((dx - e1) / 26, 2)), Math.exp(-Math.pow((dx - e2) / 26, 2)));
+              const psiY = 12 + Math.sin(dx * 0.24 - t * 6.5) * 14 * env;
+              const psiCurve = Math.exp(-Math.pow((dy - psiY) / 4.2, 2)) * env * 0.96;
+              const probCloud = Math.exp(-Math.pow((dy - 12) / 14, 2)) * env * 0.42;
+              wave = Math.max(psiCurve, probCloud);
+            }
+            const lattice = dy > 44 && dy < 88 && Math.abs(dx) < 168 && (Math.abs((dx + 200) % 16) < 2.2 && Math.abs((dy + 200) % 16) < 2.2) ? 0.48 : 0;
+            density = Math.max(sub, src, drn, contactL, contactR, oxide, gate, gateLead, eField, wave, lattice);
           } else if (kind === 'circuit') {
             const adx = Math.abs(dx);
             const ady = Math.abs(dy);
